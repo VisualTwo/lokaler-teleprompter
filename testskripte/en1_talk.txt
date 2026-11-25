@@ -1,0 +1,37 @@
+>>> Opening
+
+Good morning everyone, and thank you for making the time to be here. My name is Priya Raman, and I have spent the last 11 years helping teams write software that other people can actually maintain. Today I want to talk about something that rarely appears on a project plan, although it decides whether the plan survives contact with reality. I want to talk about documentation.
+
+[look at the audience]
+
+Let me start with a confession. For a long time I believed that good code explains itself. I repeated that sentence in reviews, and I felt rather clever doing it. Then, in 2019, I returned to a system I had designed only 8 months earlier. I could read every single line, and I still had no idea why we had chosen that particular queue, why one service retried 3 times and another one never did, or why a certain table had to be updated before midnight.
+
+>>> The problem
+
+The code told me what happened. It could not tell me why. And the why is exactly what you need when something breaks at 2 in the morning, when the person who made the decision has moved to another company, and when your manager would like an estimate by lunchtime.
+
+We looked at our incident reports from that year. Out of 142 incidents, more than 50 were extended because somebody had to reconstruct a decision that was never written down. We did not lack intelligence or effort. We lacked memory. A team without memory solves the same puzzle again and again, and it usually solves it slightly differently each time.
+
+[next slide]
+
+>>> What we changed
+
+So we changed three small habits. First, every significant decision gets a short record. It contains the context, the options we considered, the choice we made, and the consequences we expect. It fits on one page. If it does not fit on one page, we probably have not understood the decision yet.
+
+Second, we keep those records next to the code. A document that lives in a forgotten folder is not documentation, it is archaeology. When a pull request changes the behaviour described in a record, the reviewer asks for the record to be updated in the same change. This took about 4 weeks to become normal, and nobody enjoyed the first two.
+
+Third, we write for a specific reader. Not for everyone, because writing for everyone means writing for no one. Our reader is a capable colleague who joined last Monday. She knows the language and the tools, but she knows nothing about our history. When in doubt, we ask what she would need to make a safe change on her own.
+
+>>> Results
+
+What happened after one year? The honest answer is that some numbers improved and some did not. New engineers made their first meaningful contribution after 12 days instead of 31. The share of incidents delayed by missing context fell to roughly 14 percent. Our delivery speed, however, barely moved during the first 6 months, and anyone who promises you instant results is selling something.
+
+There were also failures. We tried to generate documentation automatically from the code, and we got hundreds of pages that nobody opened. We tried a mandatory template with 17 fields, and people started copying old answers. Both experiments taught us the same lesson. Writing is thinking, and you cannot delegate the thinking to a form.
+
+[pause]
+
+>>> Closing
+
+If you take only one idea home, let it be this one. Write down why, while you still remember. It does not need to be beautiful. It needs to be true, findable, and short enough that someone will read it. Dr. Okafor, who reviewed an early version of this talk, put it better than I can. She said that documentation is a letter to a stranger, and that the stranger is very often you.
+
+Thank you very much. I would be delighted to hear your questions, and even more delighted to hear about the experiments that went wrong in your own teams. We have about 20 minutes, so please do not be shy. Somewhere in this room there is certainly a story about a missing document, and I would love to hear it.

@@ -9,3 +9,4 @@ dist/
 /messdaten/
 *.egg-info/
 .vscode/
+.claude/

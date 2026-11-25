@@ -194,14 +194,16 @@ class Tracker:
 
         forward = [c for c in candidates if c.end >= self.cursor]
         near = [c for c in forward if c.end + 1 - self.cursor <= cfg.near_advance]
+        # Jede Regel prüft *alle* passenden Kandidaten: Ein älterer, hoch bewerteter
+        # Treffer (Wörter von vorhin) darf frische Belege nicht verdecken.
+        for candidate in sorted(near, key=self._priority, reverse=True):
+            if self._near_ok(candidate):
+                return self._commit(candidate.end + 1, "nah")
 
-        best_near = self._best(near)
-        if best_near and self._near_ok(best_near):
-            return self._commit(best_near.end + 1, "nah")
-
-        best = self._best(forward)
-        if best and best.end + 1 - self.cursor > cfg.near_advance and self._jump_ok(best, candidates):
-            return self._commit(best.end + 1, "sprung")
+        far = [c for c in forward if c.end + 1 - self.cursor > cfg.near_advance]
+        for candidate in sorted(far, key=self._priority, reverse=True):
+            if self._jump_ok(candidate, candidates):
+                return self._commit(candidate.end + 1, "sprung")
 
         backward = self._backward(candidates)
         if backward is not None:
@@ -257,8 +259,13 @@ class Tracker:
 
     @staticmethod
     def _unambiguous(c: Candidate, candidates: list[Candidate], margin: float) -> bool:
-        others = [o.score for o in candidates if abs(o.end - c.end) > 3 and o.query_rest <= 1]
-        return not others or c.score - max(others) >= margin
+        """Erklärt keine andere Stelle die *zuletzt gehörten* Wörter annähernd so gut?
+
+        Verglichen wird die lückenlose Trefferfolge am Ende; ältere Wörter, die
+        zur bisherigen Stelle passen, zählen nicht gegen einen Sprung.
+        """
+        others = [o.run_weight for o in candidates if abs(o.end - c.end) > 3 and o.query_rest == 0]
+        return not others or c.run_weight - max(others) >= margin
 
     def _backward(self, candidates: list[Candidate]) -> TrackerUpdate | None:
         cfg = self.config

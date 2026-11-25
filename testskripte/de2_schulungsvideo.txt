@@ -1,0 +1,37 @@
+>>> Einleitung
+
+Hallo und schön, dass Sie dabei sind. In diesem Video richten wir gemeinsam eine sichere Datensicherung für einen kleinen Arbeitsplatzrechner ein. Sie brauchen dafür keine besonderen Vorkenntnisse, nur eine externe Festplatte, etwas Geduld und ungefähr eine halbe Stunde Zeit. Am Ende werden Ihre wichtigen Dateien automatisch kopiert, und Sie wissen, wie Sie im Ernstfall wieder an sie herankommen.
+
+[Bildschirm zeigen]
+
+Bevor wir klicken, klären wir drei Begriffe. Eine Kopie ist einfach eine zweite Ausgabe Ihrer Dateien. Eine Sicherung ist eine Kopie, die Sie auch dann noch haben, wenn das Original verloren geht. Und eine Wiederherstellung ist der Weg zurück. Viele Menschen kümmern sich nur um den ersten Punkt. Entscheidend ist aber der dritte, denn eine Sicherung, die sich nicht zurückspielen lässt, ist wertlos.
+
+>>> Die drei-zwei-eins-Regel
+
+Als Faustregel hat sich bewährt: drei Exemplare Ihrer Daten, auf zwei verschiedenen Speichermedien, davon eines an einem anderen Ort. Das klingt zunächst aufwendig. In der Praxis genügen oft der Rechner selbst, eine Festplatte im Schrank und eine zweite Platte, die bei einer vertrauten Person liegt. Tauschen Sie die beiden Platten einmal im Monat, dann ist das Ziel bereits erreicht.
+
+Schließen Sie jetzt die externe Festplatte an. Warten Sie, bis das System sie erkannt hat. Prüfen Sie den freien Speicherplatz. Die Platte sollte mindestens doppelt so groß sein wie die Datenmenge, die Sie sichern möchten. Belegen Ihre Dokumente und Fotos beispielsweise 250 Gigabyte, dann wählen Sie besser eine Platte mit einem Terabyte. So bleibt Raum für ältere Versionen.
+
+[Eingabeaufforderung öffnen]
+
+>>> Verschlüsselung einschalten
+
+Im nächsten Schritt aktivieren wir die Verschlüsselung. Öffnen Sie dazu die Einstellungen und suchen Sie nach dem Eintrag für Laufwerksschutz. Vergeben Sie ein langes Kennwort, am besten einen ganzen Satz, den Sie sich gut merken können. Schreiben Sie den Wiederherstellungsschlüssel auf Papier und bewahren Sie ihn getrennt von der Festplatte auf. Wenn beides verloren geht, kann Ihnen niemand mehr helfen, auch wir nicht.
+
+Die Einrichtung dauert je nach Größe zwischen wenigen Minuten und mehreren Stunden. Sie können in dieser Zeit weiterarbeiten. Ziehen Sie die Platte aber nicht ab, solange der Vorgang läuft, und lassen Sie den Rechner am Stromnetz. Ein leerer Akku mitten in der Verschlüsselung ist unangenehm.
+
+>>> Automatik einrichten
+
+Nun zur Automatik. Wählen Sie die Ordner aus, die wirklich wichtig sind. Dazu gehören meistens Dokumente, Bilder, der Schreibtisch und der Ordner mit Ihren Programmeinstellungen. Downloads können Sie in der Regel weglassen. Legen Sie dann einen Zeitplan fest, etwa jeden Werktag um 12:30, also in der Mittagspause. Zu dieser Zeit ist der Rechner eingeschaltet, und Sie bemerken die Sicherung kaum.
+
+Aktivieren Sie außerdem die Aufbewahrung früherer Versionen. Das schützt Sie, wenn eine Datei versehentlich überschrieben oder durch Schadsoftware verändert wurde. Wir empfehlen, mindestens 30 Tage vorzuhalten. Wer häufig an großen Videodateien arbeitet, sollte den Platzbedarf nach 2 Wochen noch einmal kontrollieren.
+
+[Testlauf starten]
+
+>>> Probe aufs Exempel
+
+Jetzt kommt der wichtigste Teil, nämlich die Probe. Starten Sie die Sicherung einmal von Hand. Legen Sie danach eine kleine Testdatei an, sichern Sie erneut, löschen Sie die Datei und holen Sie sie aus der Sicherung zurück. Öffnen Sie das Ergebnis und lesen Sie es tatsächlich durch. Erst wenn das gelungen ist, dürfen Sie sich entspannt zurücklehnen.
+
+Tragen Sie sich zum Schluss einen Termin in den Kalender ein, zum Beispiel am ersten Montag im Monat. Dann prüfen Sie, ob die letzte Sicherung wirklich gelaufen ist, und wiederholen die Probe mit einer beliebigen Datei. Das dauert fünf Minuten und erspart im schlimmsten Fall wochenlange Arbeit.
+
+Damit sind wir am Ende. Wenn bei Ihnen eine Meldung auftaucht, die wir hier nicht besprochen haben, notieren Sie den genauen Wortlaut und fragen Sie Ihre Ansprechperson. Viel Erfolg und bis zum nächsten Mal.

@@ -104,7 +104,7 @@ def create_app(session: DirectorSession, backend: DirectorBackend) -> Starlette:
         nonce = secrets.token_urlsafe(16)
         csp = (
             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
-            f"connect-src 'self' ws://{session.authority}; base-uri 'none'; "
+            f"connect-src 'self' ws://{session.authority}; img-src data:; base-uri 'none'; "
             "form-action 'none'; frame-ancestors 'none'"
         )
         return HTMLResponse(render_page(nonce), headers={"Content-Security-Policy": csp})
@@ -228,11 +228,11 @@ def create_app(session: DirectorSession, backend: DirectorBackend) -> Starlette:
     )
 
 
-def _bind(host: str) -> socket.socket:
+def _bind(host: str, wanted: int = 0) -> socket.socket:
     """Freien Port suchen; der Netzwächter erlaubt nur das jeweils versuchte Paar."""
     last: OSError | None = None
-    for _ in range(20):
-        port = random.SystemRandom().randint(49200, 65000)
+    for attempt in range(20):
+        port = wanted if wanted and not attempt else random.SystemRandom().randint(49200, 65000)
         if host != "127.0.0.1":
             policy.allow_listen(host, port)
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -250,7 +250,9 @@ def _bind(host: str) -> socket.socket:
 
 
 class DirectorServer:
-    def __init__(self, session: DirectorSession, backend: DirectorBackend, on_ended=None) -> None:
+    def __init__(self, session: DirectorSession, backend: DirectorBackend, on_ended=None,
+                 port: int = 0) -> None:
+        self.wanted_port = port
         self.session = session
         self.backend = backend
         self.on_ended = on_ended
@@ -261,7 +263,7 @@ class DirectorServer:
         self._stopping = threading.Event()
 
     def start(self, timeout: float = 10.0) -> None:
-        self._socket = _bind(self.session.host)
+        self._socket = _bind(self.session.host, self.wanted_port)
         self.session.port = self._socket.getsockname()[1]
         config = uvicorn.Config(
             create_app(self.session, self.backend),

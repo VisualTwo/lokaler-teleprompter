@@ -133,7 +133,7 @@ STRINGS: dict[str, tuple[str, str]] = {
     "version": ("Version", "Version"),
     "releases": ("Neue Versionen gibt es nur über die Release-Seite des Projekts (kein Update-Check).",
                  "New versions are only available from the project's release page (no update check)."),
-    "saved": ("Gespeichert: ", "Saved: "),
+    "saved": ("Gespeichert", "Saved"),
     "error": ("Fehler", "Error"),
 }
 

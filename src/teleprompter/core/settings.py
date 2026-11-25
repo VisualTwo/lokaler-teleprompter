@@ -52,6 +52,7 @@ class Settings:
     use_grammar: bool = False
     debug_log: bool = False
     debug_log_transcripts: bool = False
+    first_run_done: bool = False
 
     def validated(self) -> "Settings":
         defaults = Settings()

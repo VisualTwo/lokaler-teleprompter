@@ -224,7 +224,8 @@ def test_http_requires_token_and_has_no_docs(server):
     assert request(instance, "GET", "/?t=falsch")[0] == 403
     for path in ("/docs", "/redoc", "/openapi.json", "/app.js", "/static/x"):
         assert request(instance, "GET", path)[0] == 404, path
-    status, headers, page = request(instance, "GET", f"/?t={session.token}")
+    assert session.link.startswith(session.origin + "/?t=")
+    status, headers, page = request(instance, "GET", session.link.removeprefix(session.origin))
     assert status == 200
     assert "default-src 'none'" in headers["content-security-policy"]
     assert "http://" not in page.replace("http://www.w3.org", "") and "https://" not in page

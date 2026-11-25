@@ -1,0 +1,37 @@
+>>> Begrüßung
+
+Guten Morgen zusammen und herzlich willkommen zur Vorstellung unseres neuen Planungswerkzeugs. Mein Name ist Katharina Brandstetter, ich leite seit dem Jahr 2021 das Team für digitale Arbeitsabläufe in Hannover. In den nächsten Minuten möchte ich Ihnen zeigen, warum wir dieses Projekt begonnen haben, was heute schon funktioniert und wo wir ehrlich noch Nachholbedarf sehen.
+
+[kurz ins Publikum schauen]
+
+Lassen Sie mich mit einer Beobachtung beginnen. In vielen Abteilungen werden Termine noch immer in privaten Listen gepflegt. Jemand schreibt eine Aufgabe in eine Tabelle, jemand anderes schickt eine Nachricht, und am Ende der Woche weiß niemand genau, welcher Stand eigentlich gilt. Wir haben im Frühjahr 34 Kolleginnen und Kollegen befragt. Mehr als zwei Drittel gaben an, dass sie mindestens einmal pro Woche eine Information doppelt suchen müssen. Das kostet Zeit, und es kostet vor allem Nerven.
+
+>>> Ausgangslage
+
+Unsere Antwort darauf ist bewusst schlicht. Es gibt genau eine Stelle, an der eine Aufgabe lebt. Dort steht, wer sie übernommen hat, bis wann sie erledigt sein soll und was noch fehlt. Alle anderen Ansichten, also Kalender, Wochenübersicht und Teamliste, werden daraus berechnet. Niemand muss etwas abschreiben. Wenn sich ein Datum ändert, ändert es sich überall gleichzeitig.
+
+Ich zeige Ihnen das an einem Beispiel aus dem Vertrieb. Herr Özdemir bereitet ein Angebot für die Firma Lindqvist vor. Er legt die Aufgabe am Montag um 9:15 an und weist Frau Nguyen die Kalkulation zu. Sobald sie ihren Teil abgeschlossen hat, sieht er das ohne Rückfrage. Verschiebt der Kunde den Termin auf Freitag, wandern alle abhängigen Schritte mit.
+
+[Folie wechseln]
+
+>>> Zahlen aus dem Pilotbetrieb
+
+Nun zu den Zahlen aus dem Pilotbetrieb. Seit dem 1. März nutzen 3 Teams das Werkzeug, insgesamt 27 Personen. In diesem Zeitraum wurden 1.842 Aufgaben angelegt und davon 1.610 abgeschlossen. Die durchschnittliche Durchlaufzeit sank von 9 auf 6 Tage. Ich möchte diese Zahl allerdings vorsichtig einordnen, denn im selben Zeitraum haben wir auch zwei Prozesse vereinfacht. Wie groß der Anteil des Werkzeugs ist, können wir derzeit nicht sauber trennen.
+
+Was sich eindeutig verbessert hat, ist die Transparenz. In der Befragung nach 8 Wochen sagten 81 % der Beteiligten, dass sie den Stand ihrer Vorhaben auf Anhieb finden. Vorher waren es 43 %. Auch die Zahl der Statusbesprechungen ist zurückgegangen, z. B. im Kundendienst von drei Terminen pro Woche auf einen.
+
+>>> Grenzen
+
+Kommen wir zu den Grenzen. Das Werkzeug ersetzt kein Gespräch. Wenn zwei Abteilungen unterschiedliche Ziele verfolgen, macht eine gemeinsame Liste diesen Konflikt nur sichtbar, sie löst ihn nicht. Außerdem fehlt noch eine saubere Anbindung an das Abrechnungssystem. Diese Schnittstelle ist für das dritte Quartal geplant, aber noch nicht zugesagt. Bitte planen Sie nicht fest damit.
+
+Ein weiterer Punkt betrifft den Datenschutz. Alle Daten liegen auf Servern in unserem eigenen Rechenzentrum. Es gibt keine Auswertung einzelner Personen, und Berichte werden erst ab einer Gruppengröße von 5 Mitarbeitenden erzeugt. Darauf haben wir uns gemeinsam mit dem Betriebsrat verständigt, und daran werden wir nichts ändern, ohne erneut darüber zu sprechen.
+
+>>> Nächste Schritte
+
+Wie geht es nun weiter? Ab Oktober öffnen wir den Zugang für alle Bereiche, die sich freiwillig melden. Jedes Team erhält eine Einführung von 90 Minuten und für die ersten zwei Wochen eine feste Ansprechperson. Dr. Falkenberg aus der Personalentwicklung koordiniert die Termine. Wer lieber erst einmal zuschaut, kann das selbstverständlich tun, es gibt keine Frist und keinen Zwang.
+
+Zum Schluss eine Bitte. Sagen Sie uns, was nicht funktioniert. Die wertvollsten Hinweise der letzten Monate kamen von Menschen, die zunächst skeptisch waren. Eine Kollegin aus dem Einkauf hat uns beispielsweise darauf gestoßen, dass die Suche bei Umlauten versagte. Der Fehler war innerhalb eines Tages behoben, aber ohne ihren Hinweis hätten wir ihn vermutlich noch lange übersehen.
+
+[Pause]
+
+Vielen Dank für Ihre Aufmerksamkeit. Jetzt haben wir noch etwa 15 Minuten für Ihre Fragen, und danach stehe ich draußen am Stand gern für ein persönliches Gespräch zur Verfügung.

@@ -78,9 +78,9 @@ class DirectorSession:
 
     @property
     def link(self) -> str:
-        # Das Token steht im Fragment: Browser senden es nicht an den Server
-        # und es erscheint in keinem Zugriffsprotokoll.
-        return f"{self.origin}/#{self.token}"
+        # Der Server führt kein Zugriffsprotokoll; die Seite entfernt das Token
+        # nach dem Koppeln aus Adresszeile und Verlauf.
+        return f"{self.origin}/?t={self.token}"
 
     @property
     def token_fingerprint(self) -> str:

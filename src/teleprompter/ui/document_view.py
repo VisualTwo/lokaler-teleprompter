@@ -59,14 +59,25 @@ def readable(color: QColor, background: QColor, minimum: float = 4.5) -> QColor:
 
 
 class DocumentView:
-    def __init__(self, target: QTextDocument) -> None:
-        self.target = target
+    def __init__(self, source) -> None:
+        """``source``: ``QQuickTextDocument`` der Anzeige oder ein ``QTextDocument``.
+
+        Das innere Dokument wird bei jedem Zugriff neu erfragt, weil Qt Quick es
+        austauschen kann; die Python-Hülle der Quelle wird festgehalten.
+        """
+        self._source = source
         self.map = Utf16Map("")
         # Zusammenhängende Abschnitte mit gleicher Grundformatierung.
         self._segments: list[tuple[int, int, QTextCharFormat]] = []
         self._starts: list[int] = []
         self._dimmed = 0
         self._spoken_color = QColor("#6d6d6d")
+
+    @property
+    def target(self) -> QTextDocument:
+        if isinstance(self._source, QTextDocument):
+            return self._source
+        return self._source.textDocument()
 
     def render(self, document: Document, rendered: RenderedDocument, colors: dict,
                line_spacing: float) -> None:
@@ -123,9 +134,10 @@ class DocumentView:
             self._segments.append((points[i], points[i + 1], fmt))
         self._starts = [s for s, _, _ in self._segments]
 
-        self.target.setUndoRedoEnabled(False)
-        self.target.clear()
-        cursor = QTextCursor(self.target)
+        target = self.target
+        target.setUndoRedoEnabled(False)
+        target.clear()
+        cursor = QTextCursor(target)
         cursor.beginEditBlock()
         spacing = QTextBlockFormat()
         spacing.setLineHeight(
@@ -141,7 +153,8 @@ class DocumentView:
         """Alles vor ``position`` (Python-Offset) als gelesen darstellen."""
         if position == self._dimmed or not self._segments:
             return
-        cursor = QTextCursor(self.target)
+        target = self.target
+        cursor = QTextCursor(target)
         if position > self._dimmed:
             fmt = QTextCharFormat()
             fmt.setForeground(self._spoken_color)
