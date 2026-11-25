@@ -1,0 +1,30 @@
+﻿Lokaler Teleprompter
+====================
+
+Start:         Teleprompter.exe
+Installation:  Rechtsklick auf install.ps1 > Mit PowerShell ausführen
+Entfernen:     uninstall.ps1
+
+Datenschutz
+-----------
+Mikrofonaudio wird ausschließlich auf diesem Rechner verarbeitet. Das Programm
+baut keine Netzwerkverbindungen auf, sendet keine Telemetrie, sucht nicht nach
+Updates und zeichnet nichts auf. Einzige Ausnahme: eine von Ihnen gestartete
+Fernsteuerungs-Sitzung zu einem eigenen Gerät im lokalen Netz.
+
+Mikrofon
+--------
+Windows muss Desktop-Apps den Zugriff erlauben:
+Einstellungen > Datenschutz und Sicherheit > Mikrofon.
+
+Bildschirmfreigaben
+-------------------
+Das Ausblenden des Prompters aus Freigaben ist keine Zusage und kein
+Sicherheitsschutz. Bitte vor wichtigen Terminen mit dem eigenen
+Meeting-Programm testen.
+
+Hinweise
+--------
+Dies ist eine Entwicklungsfassung ohne digitale Signatur; Windows kann beim
+Start warnen. Neue Versionen gibt es nur über die Release-Seite des Projekts.
+Lizenzen der enthaltenen Komponenten: Ordner "lizenzen".

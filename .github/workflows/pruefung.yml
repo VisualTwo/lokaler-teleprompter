@@ -1,0 +1,45 @@
+name: Prüfung
+
+# Nur auf Abruf: Das Repository ist privat, und das Actions-Kontingent ist knapp.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Abhängigkeiten (mit Prüfsummen)
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+      - name: Statische Offline-Prüfung
+        run: python scripts/egress_check.py static
+      - name: Tests (Netz gesperrt außer Loopback)
+        run: python -X utf8 -m pytest
+      - name: Lizenzprüfung und SBOM
+        run: python -X utf8 scripts/license_report.py build/lizenzen
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lizenzen
+          path: build/lizenzen
+
+  netzlos:
+    # Linux kann Tests in einem Namensraum ganz ohne Netz ausführen (PLAN § 8 Nr. 4b).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Abhängigkeiten
+        run: |
+          sudo apt-get update && sudo apt-get install -y libportaudio2 libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+          python -m pip install -r requirements-dev.in
+      - name: Tests ohne Netzwerkschnittstellen (nur Loopback)
+        run: |
+          sudo unshare --net -- sh -c "ip link set lo up && sudo -u $USER env QT_QPA_PLATFORM=offscreen $(which python) -X utf8 -m pytest tests/test_tracking.py tests/test_importers.py tests/test_security.py"

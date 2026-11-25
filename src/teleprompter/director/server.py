@@ -78,7 +78,7 @@ def render_page(nonce: str) -> str:
 
 def create_app(session: DirectorSession, backend: DirectorBackend) -> Starlette:
     """Starlette statt FastAPI: keine Doku-Routen mit CDN-Dateien, kein
-    ``opentelemetry``-Paket, und es gibt nur die drei hier aufgeführten Wege."""
+    Telemetrie-Paket im Abhängigkeitsbaum, und es gibt nur drei Wege."""
 
     def peer_of(connection) -> str:
         return connection.client.host if connection.client else ""

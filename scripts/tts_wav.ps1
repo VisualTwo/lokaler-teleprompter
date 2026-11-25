@@ -1,4 +1,4 @@
-# Liest einen Text mit der Windows-Sprachausgabe (lokal) in eine WAV-Datei
+﻿# Liest einen Text mit der Windows-Sprachausgabe (lokal) in eine WAV-Datei
 # (16 kHz, mono, 16 Bit) und protokolliert je Wort Zeitpunkt und Zeichenstelle.
 param(
     [Parameter(Mandatory)] [string] $TextFile,
