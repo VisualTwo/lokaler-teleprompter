@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lokaler-teleprompter"
+version = "0.1.0"
+description = "Lokaler Teleprompter mit Wortverfolgung – ohne Netzverbindung"
+requires-python = ">=3.12,<3.14"
+# Abhängigkeiten stehen in requirements.in bzw. requirements.lock (mit Hashes).
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+teleprompter = ["asr/model_catalog.json", "director/web/*", "ui/qml/*.qml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+# Netz ist in allen Tests gesperrt; nur Loopback bleibt erlaubt (PLAN § 8 Nr. 4b).
+addopts = "-q --allow-hosts=127.0.0.1,::1"

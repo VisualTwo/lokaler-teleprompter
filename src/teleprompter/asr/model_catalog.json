@@ -1,0 +1,46 @@
+[
+ {
+  "key": "vosk-de-small",
+  "engine": "vosk",
+  "language": "de",
+  "name": "vosk-model-small-de-0.15",
+  "package": "vosk-model-small-de-0.15.zip",
+  "sha256": "b7e53c90b1f0a38456f4cd62b366ecd58803cd97cd42b06438e2c131713d5e43",
+  "size": 46499967,
+  "license": "Apache-2.0",
+  "source": "https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip"
+ },
+ {
+  "key": "vosk-en-small",
+  "engine": "vosk",
+  "language": "en",
+  "name": "vosk-model-small-en-us-0.15",
+  "package": "vosk-model-small-en-us-0.15.zip",
+  "sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498",
+  "size": 41205931,
+  "license": "Apache-2.0",
+  "source": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip"
+ },
+ {
+  "key": "whisper-base",
+  "engine": "whisper",
+  "language": "multi",
+  "name": "ggml-base.bin",
+  "package": "ggml-base.bin",
+  "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+  "size": 147951465,
+  "license": "MIT",
+  "source": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"
+ },
+ {
+  "key": "whisper-small",
+  "engine": "whisper",
+  "language": "multi",
+  "name": "ggml-small.bin",
+  "package": "ggml-small.bin",
+  "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+  "size": 487601967,
+  "license": "MIT",
+  "source": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
+ }
+]

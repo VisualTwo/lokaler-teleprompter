@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+# Modelle und Messdaten sind groß und werden nie eingecheckt.
+/models/
+/messdaten/
+*.egg-info/
+.vscode/

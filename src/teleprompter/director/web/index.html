@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleprompter – Fernsteuerung</title>
+<link rel="icon" href="data:,">
+<style nonce="NONCE">/*STYLE*/</style>
+</head>
+<body>
+<main>
+  <section id="pairing">
+    <h1 data-t="title">Fernsteuerung</h1>
+    <p data-t="pairHint">Dieses Gerät einmalig mit dem Teleprompter verbinden.</p>
+    <button id="connect" type="button" data-t="connect">Verbinden</button>
+    <p id="pairError" role="alert"></p>
+  </section>
+
+  <section id="control" hidden>
+    <header>
+      <h1 id="docTitle"></h1>
+      <p id="status" role="status"></p>
+    </header>
+    <progress id="progress" max="1" value="0"></progress>
+    <p id="excerpt"><span id="before"></span> <strong id="after"></strong></p>
+
+    <div class="row">
+      <button id="toggle" type="button" class="primary">▶</button>
+    </div>
+    <div class="row">
+      <button data-cmd="sentence" data-value="-1" type="button" data-t="sentenceBack">⏮ Satz</button>
+      <button data-cmd="sentence" data-value="1" type="button" data-t="sentenceNext">Satz ⏭</button>
+    </div>
+    <div class="row">
+      <button data-cmd="marker" data-value="-1" type="button" data-t="markerBack">⏪ Marke</button>
+      <button data-cmd="marker" data-value="1" type="button" data-t="markerNext">Marke ⏩</button>
+    </div>
+
+    <label for="mode" data-t="mode">Betriebsart</label>
+    <select id="mode">
+      <option value="word" data-t="modeWord">Wortverfolgung</option>
+      <option value="classic" data-t="modeClassic">Feste Geschwindigkeit</option>
+      <option value="voice" data-t="modeVoice">Sprachaktiviert</option>
+    </select>
+
+    <label for="speed"><span data-t="speed">Tempo</span>: <output id="speedValue"></output></label>
+    <input id="speed" type="range" min="0.5" max="8" step="0.1">
+
+    <label for="markers" data-t="jump">Zu Marke springen</label>
+    <select id="markers"></select>
+
+    <details id="editor">
+      <summary data-t="edit">Skript bearbeiten oder ersetzen</summary>
+      <textarea id="script" rows="12" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="reload" type="button" data-t="reload">Neu laden</button>
+        <button id="apply" type="button" data-t="apply">Übernehmen</button>
+      </div>
+    </details>
+
+    <button id="end" type="button" class="danger" data-t="end">Sitzung beenden</button>
+  </section>
+</main>
+<script nonce="NONCE">/*SCRIPT*/</script>
+</body>
+</html>

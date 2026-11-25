@@ -1,0 +1,16 @@
+# Laufzeitabhängigkeiten (Basispaket). Versionen fixiert in requirements.lock.
+PySide6-Essentials
+vosk
+sounddevice
+webrtcvad-wheels
+rapidfuzz
+python-docx
+python-pptx
+pypdf
+markdown-it-py
+defusedxml
+charset-normalizer
+starlette
+uvicorn
+websockets
+qrcode

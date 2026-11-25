@@ -1,0 +1,5 @@
+-r requirements.in
+pytest
+pytest-socket
+pyinstaller
+pip-tools
