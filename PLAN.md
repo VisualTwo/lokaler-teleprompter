@@ -22,6 +22,7 @@ Entschieden durch Andreas am 2026-11-25:
 - **E1 Plattform:** Windows zuerst – verbindlich. macOS danach, Linux zuletzt. Begründung: Nur unter Windows ist das Ausblenden aus Bildschirmfreigaben dokumentiert machbar [QB02]; macOS hat dafür keinen tragfähigen Weg mehr [QB17], Linux keinen belegten [B-befunde § 3].
 - **E2 Verteilung:** Das Tool wird **kostenfrei öffentlich zur Verfügung gestellt** (siehe § 9a). Damit gelten die Weitergabepflichten aller gebündelten Komponenten von Anfang an, nicht erst später.
 - **E3 Sprache:** **Deutsch vorrangig.** Akzeptanztests, Zielwerte § 5.4, Normalisierungsregeln (Zahlen, Abkürzungen) und Testkorpus werden zuerst für Deutsch erfüllt; Englisch folgt mit eigener Abnahme, ohne Deutsch zu blockieren. UI-Texte zweisprachig, Standard Deutsch.
+- **E5 Paketgröße:** so klein wie möglich, **nicht „riesig“, wenn vermeidbar**. Die konkrete Größe wird in Phase 0 gemessen und entschieden (§ 9b), nicht vorab festgelegt.
 - **E4 Messgerät Phase 0:** Andreas’ **Honor MagicBook**. Genaues Modell, CPU, RAM, Windows-Version und Mikrofon werden zu Beginn von Phase 0 protokolliert (§ 10).
 
 Weiterhin Annahme:
@@ -177,13 +178,27 @@ Kostenfrei heißt nicht pflichtenfrei. Vor dem ersten öffentlichen Release gilt
 - **Transparenz:** Datenschutzhinweis im Installer/README: „verarbeitet Mikrofonaudio ausschließlich lokal, keine Netzwerkverbindungen“; Egress-Testbericht und SBOM je Release veröffentlichen, damit Dritte H1 nachprüfen können.
 - **Haftungsausschluss** in der Lizenz; keine Zusage, dass das Overlay in Bildschirmfreigaben unsichtbar bleibt (§ 4).
 
+## 9b. Paketgröße minimieren (aus E5)
+
+Belegte Modellgrößen: Vosk small DE 45 MB, small EN 40 MB [QA13]; Whisper base 142 MiB, small 466 MiB [QA19][QA20]. Die Größe von PySide6/Qt Quick im PyInstaller-Bundle ist **nicht belegt** und wird gemessen.
+
+Prüfauftrag in Phase 0 (Messung jeweils gepackt und installiert):
+
+1. Minimalbasis: App + Qt Quick + Vosk small DE – Referenzgröße.
+2. Englisches Modell im Basispaket oder als Zusatzpaket (E3: Deutsch hat Vorrang)?
+3. Qt-Verschlankung: nur benötigte Qt-Module/Plugins/Übersetzungen bündeln, ungenutzte (z. B. WebEngine, 3D, Multimedia, sofern nicht nötig) ausschließen; Wirkung messen.
+4. Spur B nur, wenn sie auf dem MagicBook einen messbaren Tracking-Gewinn bringt; dann kleinstes ausreichendes Modell (base vor small) und Prüfung quantisierter whisper.cpp-Modelle (Größe/Lizenz/Qualität noch nicht belegt) – immer als optionales, manuell eingespieltes Zusatzpaket (A3), nie im Basisinstaller, nie Auto-Download.
+5. Gegenprobe Packager: PyInstaller onedir vs. Nuitka (Größe, Startzeit, AV-Fehlalarme).
+
+Entscheidungsregel: Basisinstaller enthält nur, was für Deutsch-Wortverfolgung mit Spur A nötig ist. Jede weitere Komponente braucht einen gemessenen Nutzen. Ergebnis als Größen-Tabelle im Phase-0-Messbericht; Zielwert wird danach in § 5.4 ergänzt.
+
 ## 10. Umsetzungsphasen
 
 Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate**.
 
 | Phase | Inhalt | Ergebnis / Gate |
 |---|---|---|
-| **0 – Spikes & Messung** | (0) **Zuerst Offline-Gate:** Netzlos-Smoke-Test (Linux `unshare -n` bzw. gesperrte Firewall) inkl. Import aller Abhängigkeiten und Start/Ende; jeder festgestellte Egress ist No-Go, bevor weitere Spikes laufen; (a) Gerätesteckbrief Honor MagicBook (Modell, CPU, RAM, Windows-Build, internes Mikrofon + ein Headset) protokollieren; Vosk-small-DE (zuerst) und -EN sowie whisper.cpp-small/base auf diesem Gerät: Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 4 deutsche + 2 englische Skripte, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Lizenzbericht je Artefakt (Lizenztext, Copyright, SPDX) für Qt-Module und Modellgewichte; (f) Fidelity-Korpus je Format: leere Datei, nicht-UTF-8, lange Absätze, mehrere Cues, gemischte Auszeichnung, leere PPTX-Notizen, ausgeblendete Folien, OOXML mit externen Beziehungen, ZIP-Bombe, verschlüsseltes und bildbasiertes PDF, VTT/SRT mit Zeitcode und `NOTE` | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
+| **0 – Spikes & Messung** | (0) **Zuerst Offline-Gate:** Netzlos-Smoke-Test (Linux `unshare -n` bzw. gesperrte Firewall) inkl. Import aller Abhängigkeiten und Start/Ende; jeder festgestellte Egress ist No-Go, bevor weitere Spikes laufen; (a) Gerätesteckbrief Honor MagicBook (Modell, CPU, RAM, Windows-Build, internes Mikrofon + ein Headset) protokollieren; Vosk-small-DE (zuerst) und -EN sowie whisper.cpp-small/base auf diesem Gerät: Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 4 deutsche + 2 englische Skripte, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Paketgrößen-Prüfung nach § 9b; (e2) Lizenzbericht je Artefakt (Lizenztext, Copyright, SPDX) für Qt-Module und Modellgewichte; (f) Fidelity-Korpus je Format: leere Datei, nicht-UTF-8, lange Absätze, mehrere Cues, gemischte Auszeichnung, leere PPTX-Notizen, ausgeblendete Folien, OOXML mit externen Beziehungen, ZIP-Bombe, verschlüsseltes und bildbasiertes PDF, VTT/SRT mit Zeitcode und `NOTE` | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
 | **1 – Kern & Import MVP** | Dokumentmodell, Projekt-JSON, Importer TXT/MD/DOCX/PPTX/RTF/PDF mit Sicherheitslimits, Fidelity-Testkorpus | Importtests grün; Fuzz-/Bombentests |
 | **2 – Anzeige & Classic** | Qt-Quick-Prompter, drei Anzeigemodi, Spiegelung, Classic-Scroll 0,5–8 Wörter/s (wie Textream), Tastatursteuerung, Einstellungen | Bedienbarer Teleprompter ohne Sprache |
 | **3 – Wortverfolgung** | Audio, VAD, ASR-Adapter (Spur aus Phase 0), Tracker § 5.3, Dimmen/Lesemarke, sprachaktivierter Modus | Zielwerte § 5.4 auf Testkorpus |
@@ -208,12 +223,12 @@ Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate*
 
 ## 12. Entscheidungen
 
-Entschieden (2026-11-25): Windows zuerst (E1), kostenfreie öffentliche Weitergabe (E2), Deutsch vorrangig (E3), Messung auf Honor MagicBook (E4).
+Entschieden (2026-11-25): Windows zuerst (E1), kostenfreie öffentliche Weitergabe (E2), Deutsch vorrangig (E3, bestätigt), Messung auf Honor MagicBook (E4), Paket so klein wie möglich (E5).
 
 Noch offen:
 
 1. Genaues MagicBook-Modell (Prozessor, RAM, Windows-Version) – wird spätestens zu Beginn von Phase 0 abgelesen.
-2. Paketgröße: ~150 MB (nur Vosk small) oder bis ~1 GB (zusätzlich Whisper small)? Vorschlag: Basisinstaller mit Vosk, Whisper als optionales, separat herunterladbares Modellpaket, das der Nutzer manuell einspielt (A3).
+2. Paketgröße: Grundsatz entschieden (E5, klein halten); konkrete Zusammensetzung nach Messung in Phase 0 (§ 9b).
 3. **Director im WLAN:** Gilt eine bewusst gestartete LAN-Sitzung zu einem eigenen Gerät als zulässig, oder Loopback-only? Bis zur Entscheidung: Loopback-only.
 4. Lizenz des eigenen Quellcodes (§ 9a) und Ort der Veröffentlichung (z. B. GitHub-Releases).
 
