@@ -35,7 +35,7 @@ class PrompterSession:
         self.rendered: RenderedDocument = document.render(self.speak_headings)
         self.tracker = Tracker(self.rendered, document.language)
         self._spoken = [t.index for t in self.rendered.spoken_tokens()]
-        # Je Pausenblock das erste Token dahinter: dort hält der Classic-Modus.
+        # Erstes Token jedes Pausenblocks: dort hält der Classic-Modus.
         self._pauses: dict[int, float] = {}
         self._marker_tokens: list[tuple[int, str]] = []
         first_token_of_block: dict[int, int] = {}
@@ -48,12 +48,8 @@ class PrompterSession:
             if block.kind in ("marker", "slide_break", "heading"):
                 self._marker_tokens.append((token, block.text or block.kind))
             if block.kind == "pause":
-                following = bisect_left(self._spoken, token)
-                if following < len(self._spoken):
-                    target = self._spoken[following]
-                    self._pauses[target] = self._pauses.get(target, 0.0) + float(
-                        block.meta.get("seconds", 2.0)
-                    )
+                self._pauses[token] = float(block.meta.get("seconds", 2.0))
+        self._pause_tokens = sorted(self._pauses)
         self.pause_remaining = 0.0
         self._done_pauses: set[int] = set()
         self.position = float(self._spoken[0]) if self._spoken else 0.0
@@ -159,6 +155,7 @@ class PrompterSession:
             return False
         before = self.position
         remaining = min(seconds, 1.0)
+        end = len(self.rendered.tokens)
         while remaining > 1e-9 and self._spoken:
             if self.pause_remaining > 0:
                 used = min(self.pause_remaining, remaining)
@@ -166,24 +163,27 @@ class PrompterSession:
                 remaining -= used
                 continue
             index = bisect_right(self._spoken, int(self.position))
-            nxt = self._spoken[index] if index < len(self._spoken) else len(self.rendered.tokens)
-            current = int(self.position)
-            span = max(nxt - current, 1)
+            following = self._spoken[index] if index < len(self._spoken) else end
+            previous = self._spoken[index - 1] if index else int(self.position)
             # Ein gesprochenes Wort je 1/Tempo Sekunden; Cues werden mitüberfahren.
-            rate = self.speed_wps * span
-            distance = nxt - self.position
-            if distance <= 1e-9:
-                break
-            needed = distance / rate
+            rate = self.speed_wps * max(following - previous, 1)
+            stop = following
+            if self.mode == "classic":
+                ahead = bisect_right(self._pause_tokens, int(self.position))
+                while ahead < len(self._pause_tokens) and self._pause_tokens[ahead] in self._done_pauses:
+                    ahead += 1
+                if ahead < len(self._pause_tokens):
+                    stop = min(stop, self._pause_tokens[ahead])
+            needed = max(stop - self.position, 0.0) / rate
             if needed > remaining:
                 self.position += remaining * rate
                 break
             remaining -= needed
-            self.position = float(nxt)
-            if self.mode == "classic" and nxt in self._pauses and nxt not in self._done_pauses:
-                self._done_pauses.add(nxt)
-                self.pause_remaining = self._pauses[nxt]
-            if nxt >= len(self.rendered.tokens):
+            self.position = float(stop)
+            if self.mode == "classic" and stop in self._pauses and stop not in self._done_pauses:
+                self._done_pauses.add(stop)
+                self.pause_remaining = self._pauses[stop]
+            if stop >= end:
                 self.playing = False
                 break
         return self.position != before

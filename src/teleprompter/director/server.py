@@ -20,7 +20,9 @@ from typing import Protocol
 
 import uvicorn
 from starlette.applications import Starlette
-from starlette.requests import Request
+from starlette.datastructures import MutableHeaders
+from starlette.middleware import Middleware
+from starlette.requests import HTTPConnection, Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
@@ -74,9 +76,9 @@ def render_page(nonce: str) -> str:
     )
 
 
-def create_app(session: DirectorSession, backend: DirectorBackend) -> FastAPI:
-    # Die Standard-Doku von FastAPI lädt Dateien von einem CDN – abgeschaltet.
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+def create_app(session: DirectorSession, backend: DirectorBackend) -> Starlette:
+    """Starlette statt FastAPI: keine Doku-Routen mit CDN-Dateien, kein
+    ``opentelemetry``-Paket, und es gibt nur die drei hier aufgeführten Wege."""
 
     def peer_of(connection) -> str:
         return connection.client.host if connection.client else ""
@@ -91,21 +93,6 @@ def create_app(session: DirectorSession, backend: DirectorBackend) -> FastAPI:
             return 400, "Unerwarteter Host."
         return None
 
-    @app.middleware("http")
-    async def protect(request: Request, call_next):
-        refusal = gate(request)
-        if refusal:
-            response = PlainTextResponse(refusal[1], status_code=refusal[0])
-        else:
-            response = await call_next(request)
-        response.headers.setdefault("Content-Security-Policy", "default-src 'none'")
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Cache-Control"] = "no-store"
-        response.headers["X-Frame-Options"] = "DENY"
-        return response
-
-    @app.get("/")
     async def index(request: Request):
         peer = peer_of(request)
         token = request.query_params.get("t", "")
@@ -122,7 +109,6 @@ def create_app(session: DirectorSession, backend: DirectorBackend) -> FastAPI:
         )
         return HTMLResponse(render_page(nonce), headers={"Content-Security-Policy": csp})
 
-    @app.post("/api/connect")
     async def connect(request: Request):
         if not session.origin_allowed(request.headers.get("origin", "")):
             return PlainTextResponse("Unerwartete Herkunft.", 403)
@@ -141,7 +127,6 @@ def create_app(session: DirectorSession, backend: DirectorBackend) -> FastAPI:
         )
         return response
 
-    @app.websocket("/ws")
     async def stream(socket_: WebSocket):
         if (
             gate(socket_)
@@ -199,7 +184,48 @@ def create_app(session: DirectorSession, backend: DirectorBackend) -> FastAPI:
             except (RuntimeError, WebSocketDisconnect):
                 pass
 
-    return app
+    security_headers = {
+        "content-security-policy": "default-src 'none'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "cache-control": "no-store",
+        "x-frame-options": "DENY",
+    }
+
+    class Protect:
+        """Prüft jede Anfrage vor dem Routing und setzt Sicherheitskopfzeilen."""
+
+        def __init__(self, app) -> None:
+            self.app = app
+
+        async def __call__(self, scope, receive, send):
+            if scope["type"] == "lifespan":
+                return await self.app(scope, receive, send)
+            if scope["type"] == "websocket":
+                # Prüfung im Handler: dort wird vor dem Annehmen geschlossen.
+                return await self.app(scope, receive, send)
+
+            async def hardened(message):
+                if message["type"] == "http.response.start":
+                    headers = MutableHeaders(scope=message)
+                    for name, value in security_headers.items():
+                        headers.setdefault(name, value)
+                await send(message)
+
+            refusal = gate(HTTPConnection(scope))
+            if refusal:
+                response = PlainTextResponse(refusal[1], status_code=refusal[0])
+                return await response(scope, receive, hardened)
+            return await self.app(scope, receive, hardened)
+
+    return Starlette(
+        routes=[
+            Route("/", index, methods=["GET"]),
+            Route("/api/connect", connect, methods=["POST"]),
+            WebSocketRoute("/ws", stream),
+        ],
+        middleware=[Middleware(Protect)],
+    )
 
 
 def _bind(host: str) -> socket.socket:

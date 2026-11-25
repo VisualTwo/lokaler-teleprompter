@@ -46,7 +46,9 @@ def _load_library():
         if sys.platform == "win32":
             os.add_dll_directory(str(directory))
         try:
-            lib = ctypes.CDLL(str(path), winmode=0) if sys.platform == "win32" else ctypes.CDLL(str(path))
+            # Standardsuche mit vollem Pfad: Abhängigkeiten zuerst aus dem Bibliotheksordner,
+            # nie aus dem PATH (dort liegen oft fremde ``libstdc++``-Fassungen).
+            lib = ctypes.CDLL(str(path))
         except OSError as error:
             raise AsrUnavailable(f"Vosk-Bibliothek lässt sich nicht laden: {error}") from error
         p, s, i, f = ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_float
@@ -104,6 +106,9 @@ class VoskEngine(AsrEngine):
         self._model = model
         self._last_partial: list[str] = []
         self._vocabulary: tuple[str, ...] | None = None
+        self._wanted: tuple[str, ...] | None = None
+        # Läuft gerade eine Äußerung? Dann darf die Grammatik nicht wechseln.
+        self._running = False
 
     @staticmethod
     def _words(payload: bytes, key: str) -> list[str]:
@@ -119,7 +124,10 @@ class VoskEngine(AsrEngine):
         if status:
             words = self._words(self._lib.vosk_recognizer_result(self._recognizer), "text")
             self._last_partial = []
+            self._running = False
+            self._apply_vocabulary()
             return AsrResult(words, True)
+        self._running = True
         words = self._words(self._lib.vosk_recognizer_partial_result(self._recognizer), "partial")
         if words == self._last_partial:
             return None
@@ -130,24 +138,35 @@ class VoskEngine(AsrEngine):
         words = self._words(self._lib.vosk_recognizer_final_result(self._recognizer), "text")
         had_partial = bool(self._last_partial)
         self._last_partial = []
+        self._running = False
+        self._apply_vocabulary()
         return AsrResult(words, True) if words or had_partial else None
 
     def reset(self) -> None:
         self._lib.vosk_recognizer_reset(self._recognizer)
         self._last_partial = []
+        self._running = False
+        self._apply_vocabulary()
 
     def set_vocabulary(self, words: list[str] | None) -> None:
-        """Grammatik aus dem Skriptfenster plus ``[unk]`` (PLAN § 5.3 Nr. 7)."""
-        wanted = tuple(words) if words else None
-        if wanted == self._vocabulary:
+        """Grammatik aus dem Skriptfenster plus ``[unk]`` (PLAN § 5.3 Nr. 7).
+
+        Während einer Äußerung bricht ``libvosk`` beim Wechsel den Prozess ab;
+        der Wunsch wird deshalb bis zur nächsten Äußerungsgrenze vorgemerkt.
+        """
+        self._wanted = tuple(words) if words else None
+        if not self._running:
+            self._apply_vocabulary()
+
+    def _apply_vocabulary(self) -> None:
+        if self._wanted == self._vocabulary:
             return
-        if wanted is None:
+        if self._wanted is None:
             grammar = "[]"  # leere Liste hebt die Beschränkung auf
         else:
-            grammar = json.dumps([" ".join(wanted), "[unk]"], ensure_ascii=False)
+            grammar = json.dumps([" ".join(self._wanted), "[unk]"], ensure_ascii=False)
         self._lib.vosk_recognizer_set_grm(self._recognizer, grammar.encode("utf-8"))
-        self._vocabulary = wanted
-        self._last_partial = []
+        self._vocabulary = self._wanted
 
     def close(self) -> None:
         if self._recognizer:
