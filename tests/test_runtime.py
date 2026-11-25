@@ -262,6 +262,14 @@ def test_whisper_requires_model_file(tmp_path):
         WhisperEngine(tmp_path / "base")  # ein Name darf nie zum Download führen
 
 
+def test_whisper_audio_context_covers_buffer():
+    from teleprompter.asr.whisper_engine import audio_context
+
+    assert audio_context(1) == 384 and audio_context(60) == 1500
+    for seconds in (2, 5, 8):
+        assert audio_context(seconds) >= seconds * 50
+
+
 def test_local_agreement():
     agreement = LocalAgreement()
     assert agreement.update(["Hallo", "Welt"]) == 0

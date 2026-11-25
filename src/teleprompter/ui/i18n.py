@@ -88,8 +88,6 @@ STRINGS: dict[str, tuple[str, str]] = {
     "engine.whisper": ("Whisper (Zusatzpaket)", "Whisper (add-on)"),
     "script.language": ("Sprache des Skripts", "Script language"),
     "ui.language": ("Sprache der Oberfläche", "Interface language"),
-    "grammar": ("Erkennung auf das Skript ausrichten (Vosk-Grammatik, Versuch)",
-                "Bias recognition to the script (Vosk grammar, experimental)"),
     "headings": ("Überschriften mitsprechen", "Read headings aloud"),
     "hidden.slides": ("Ausgeblendete Folien überspringen", "Skip hidden slides"),
     "model.install": ("Modellpaket installieren …", "Install model package …"),

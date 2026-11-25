@@ -49,7 +49,6 @@ class Settings:
     global_hotkeys: bool = False
     speak_headings: bool = False
     skip_hidden_slides: bool = True
-    use_grammar: bool = False
     debug_log: bool = False
     debug_log_transcripts: bool = False
     first_run_done: bool = False

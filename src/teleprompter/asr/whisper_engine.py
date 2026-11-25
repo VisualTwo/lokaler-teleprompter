@@ -14,6 +14,17 @@ from pathlib import Path
 from .base import SAMPLE_RATE, AsrEngine, AsrResult, AsrUnavailable
 
 BYTES_PER_SECOND = SAMPLE_RATE * 2
+# Der Encoder rechnet ohne Begrenzung immer über 30 s (1500 Schritte, 50 je Sekunde).
+CONTEXT_PER_SECOND = 50
+CONTEXT_MARGIN = 128
+CONTEXT_MINIMUM = 384
+CONTEXT_FULL = 1500
+
+
+def audio_context(seconds: float) -> int:
+    """Encoder-Länge passend zum Puffer: spart auf CPUs den größten Teil der Zeit."""
+    wanted = int(seconds * CONTEXT_PER_SECOND) + CONTEXT_MARGIN
+    return min(max(wanted, CONTEXT_MINIMUM), CONTEXT_FULL)
 
 
 class LocalAgreement:
@@ -47,7 +58,7 @@ class WhisperEngine(AsrEngine):
         language: str = "de",
         threads: int = 4,
         step_seconds: float = 1.0,
-        max_buffer_seconds: float = 12.0,
+        max_buffer_seconds: float = 8.0,
         transcriber=None,
     ) -> None:
         if transcriber is None:
@@ -75,7 +86,10 @@ class WhisperEngine(AsrEngine):
                 audio = numpy.frombuffer(pcm, dtype=numpy.int16).astype(numpy.float32) / 32768.0
                 if len(audio) < SAMPLE_RATE * 1.1:  # whisper.cpp verlangt mindestens 1 s
                     audio = numpy.pad(audio, (0, int(SAMPLE_RATE * 1.1) - len(audio)))
-                segments = model.transcribe(audio, no_context=True, single_segment=False)
+                segments = model.transcribe(
+                    audio, no_context=True, single_segment=False,
+                    audio_ctx=audio_context(len(audio) / SAMPLE_RATE),
+                )
                 return [(segment.t1 / 100.0, segment.text) for segment in segments]
 
         self._transcribe = transcriber

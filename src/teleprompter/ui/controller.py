@@ -427,7 +427,6 @@ class Controller(QObject):
         action()
         if self._pipeline:
             self._pipeline.reset()
-            self._update_vocabulary()
         self._cursor_changed()
 
     @Slot()
@@ -520,8 +519,6 @@ class Controller(QObject):
             if engine:
                 engine.close()
             return
-        if engine and self.config.use_grammar:
-            engine.set_vocabulary(self.session.tracker.window_vocabulary())
         self._pipeline = RecognitionPipeline(
             engine,
             lambda event: self._recognitionEvent.emit(generation, event),
@@ -546,10 +543,6 @@ class Controller(QObject):
         self._speaking, self._level = False, 0.0
         self.levelChanged.emit()
 
-    def _update_vocabulary(self) -> None:
-        if self._pipeline and self.config.use_grammar and self.config.mode == "word":
-            self._pipeline.set_vocabulary(self.session.tracker.window_vocabulary())
-
     def _listening_status(self) -> str:
         if self.config.mode == "voice":
             return "status.speaking" if self._speaking else "status.silent"
@@ -572,7 +565,6 @@ class Controller(QObject):
             update = self.session.hear(event.words, event.final)
             if update and update.moved:
                 self._cursor_changed()
-                self._update_vocabulary()
                 if update.state == "done":
                     self._status, self._status_detail = "status.done", ""
                     self.pause()
@@ -625,7 +617,9 @@ class Controller(QObject):
         was_playing = self.session.playing
         if name == "speed_wps":
             self.session.set_speed(config.speed_wps)
-        if name in _RESTART_RECOGNITION and was_playing:
+        # Erkennung bzw. Skriptzustand werden neu aufgebaut: kurz anhalten.
+        restart = was_playing and name in (_RESTART_RECOGNITION | _RELOAD_SESSION)
+        if restart:
             self.pause()
         if name == "mode":
             self.session.mode = config.mode
@@ -648,7 +642,7 @@ class Controller(QObject):
             self._apply_hotkeys()
         if name in ("debug_log", "debug_log_transcripts"):
             self._setup_logging()
-        if name in _RESTART_RECOGNITION and was_playing:
+        if restart:
             self.play()
         self._update_snapshot()
 

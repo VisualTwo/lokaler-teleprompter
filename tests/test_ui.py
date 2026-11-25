@@ -128,6 +128,18 @@ def test_settings_change_keeps_position(ui):
     assert controller.config.speed_wps > 0
 
 
+def test_reloading_setting_while_playing_restarts(ui, monkeypatch):
+    _, controller, _, _ = ui
+    started = []
+    monkeypatch.setattr(controller, "_start_recognition", lambda: started.append(True))
+    controller.setSetting("mode", "word")
+    controller.set_document(document("eins zwei drei vier fünf sechs"))
+    controller.play()
+    controller.setSetting("speak_headings", not controller.config.speak_headings)
+    assert controller.session.playing and len(started) == 2
+    controller.pause()
+
+
 def test_remote_commands_need_active_session(ui):
     _, controller, _, _ = ui
     controller.set_document(document("alter text hier"))
