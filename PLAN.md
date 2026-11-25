@@ -1,14 +1,14 @@
 # PLAN.md – Lokaler Teleprompter mit Wortverfolgung
 
-**Stand:** 2026-11-25 · **Status:** Entwicklungsplan v0.1, noch nicht umgesetzt · **Grundlage:** Tiefenrecherche in `research/00-quellen/` (78 Belegdateien QA/QB/QC, Befunde A–C). Quell-IDs in eckigen Klammern verweisen auf `research/00-quellen/belege/`. Bewertungen ohne Quell-ID sind Planungsentscheidungen.
+**Stand:** 2026-11-25 · **Status:** Entwicklungsplan v0.2 (nach unabhängigem Review, `research/_status/review-plan.md`), noch nicht umgesetzt · **Grundlage:** Tiefenrecherche in `research/00-quellen/` (78 Belegdateien QA/QB/QC, Befunde A–C). Quell-IDs in eckigen Klammern verweisen auf `research/00-quellen/belege/`. Bewertungen ohne Quell-ID sind Planungsentscheidungen.
 
 ## 1. Ziel und harte Anforderungen
 
-Ein Teleprompter nach dem Vorbild von Textream (macOS, Swift, MIT) [QA18][QB01], aber in Python, plattformübergreifend und vollständig lokal.
+Ein Teleprompter nach dem Vorbild von Textream (macOS, Swift) [QA18][QB01], aber in Python, plattformübergreifend und vollständig lokal. Textream selbst steht unter MIT [QA01].
 
 | ID | Anforderung | Abnahmekriterium |
 |---|---|---|
-| H1 | **Vollständig lokal.** Keine Weitergabe von Audio, Text, Metadaten oder Nutzungsdaten an externe Dienste oder Anwendungen. Kein Update-Check, keine Telemetrie, keine Modell-Downloads zur Laufzeit, keine CDN-Assets, keine Cloud- oder Office-Konvertierung. | Egress-Test (§ 8) besteht mit gesperrtem Netz; Socket-Monitoring zeigt nur Loopback bzw. bei aktiviertem Director nur den lokalen LAN-Port. |
+| H1 | **Vollständig lokal.** Keine Weitergabe von Audio, Text, Metadaten oder Nutzungsdaten an externe Dienste oder Anwendungen. Kein Update-Check, keine Telemetrie, keine Modell-Downloads zur Laufzeit, keine CDN-Assets, keine Cloud- oder Office-Konvertierung. | Egress-Test (§ 8) besteht mit gesperrtem Netz; Socket-Monitoring zeigt nur Loopback. **Einzige mögliche Ausnahme (Entscheidung offen, § 12 Nr. 6):** eine bewusst gestartete LAN-Director-Sitzung zu einem eigenen Gerät; Zielgerät, IP, Token, Ablaufzeit und aktive Freigabe werden sichtbar protokolliert. Solange nicht entschieden, gilt Loopback-only und der Egress-Test wertet keinen LAN-Pfad als konform. |
 | H2 | **Formate entsprechen realen Szenarien** (Präsentation, Video/Schulung, Rede, Drehbuch, Transkript). | Formatstufen § 6 mit Fidelity-Testkorpus. |
 | H3 | Deutsch und Englisch, CPU-only auf einem Business-Laptop ohne dedizierte GPU. | Messwerte aus Phase 0 erfüllen § 5.4. |
 | H4 | Drei Betriebsarten wie Textream: Wortverfolgung, Classic (feste Geschwindigkeit), sprachaktiviert. | Funktionstests je Modus. |
@@ -104,7 +104,7 @@ Anzeige: gesprochene Wörter dimmen, aktuelle Zeile an der Lesemarke halten, Scr
 | CPU-Last gesamt | ≤ 35 % auf 4-Kern-Laptop, kein Lüfterdauerlauf |
 | RAM | ≤ 800 MB Spur A |
 
-Diese Werte sind **Planungsziele, keine belegten Eigenschaften** der Engines.
+Diese Werte sind **Abnahmeschwellen, keine belegten Eigenschaften** der Engines. Jeder Messwert wird je Hardware, OS, Engine-/Modellversion, Skript, Audioquelle und Messmethode protokolliert; Median und Fehlerraten werden aus Rohereignissen berechnet.
 
 ## 6. Formatunterstützung
 
@@ -114,8 +114,8 @@ Alle Parser lokal in Python, ohne LibreOffice, Office-Automation oder Cloud [C-b
 |---|---|---|---|---|
 | **MVP** | `.txt` | universell | stdlib + `charset-normalizer` (MIT) [QC23] | UTF-8 zuerst, sonst Erkennung (Windows-1252, UTF-16) mit Anzeige und manuellem Override |
 | MVP | `.md` | Video-/Technikskripte | `mistune` (BSD-3) [QC22] oder `markdown-it-py` nach LICENSE-Prüfung [QC21] | Roh-HTML deaktiviert |
-| MVP | `.docx` | Word, Google-Docs-Export [QC03] | `python-docx` (MIT) [QC11] | Fett/kursiv/unterstrichen/Farbe/Hervorhebung übernehmen; Tabellen, Textfelder, Fußnoten, Kommentare, Änderungsverfolgung: definierte Behandlung (Option „angenommene Fassung“) erst nach Fidelity-Test [QC06] |
-| MVP | `.pptx` | Präsentation/Online-Meeting: Sprechernotizen [QC01] | `python-pptx` (MIT) [QC12] | Je Folie `slide_break` + Notizen; Optionen: ausgeblendete Folien überspringen, Folien ohne Notizen markieren. Notizen-API in Phase 0 an Testdatei verifizieren. Keynote/Google Slides → lokaler PPTX-Export durch Nutzer [QC01] |
+| MVP | `.docx` | Word, Google-Docs-Export [QC03] | `python-docx` (MIT) [QC11] | MVP extrahiert Absatz-/Run-Text mit der im Testkorpus nachweisbar unterstützten Auszeichnung; Übernahme von Fett, Kursiv, Unterstreichen, Farbe, Hervorhebung sowie Behandlung von Tabellen, Textfeldern, Fußnoten, Kommentaren und Änderungsverfolgung wird im Phase-0-Fidelity-Spike je Testfall bestätigt oder als Verlust angezeigt [QC06] |
+| MVP | `.pptx` | Präsentation/Online-Meeting: Sprechernotizen [QC01] | `python-pptx` (MIT) [QC12] | Je Folie `slide_break` + Notizen; Optionen: ausgeblendete Folien überspringen, Folien ohne Notizen markieren. Import prüft je Folie zuerst `has_notes_slide` und liest nur dann `notes_slide.notes_text_frame` – sonst würde python-pptx eine Notizfolie anlegen; fehlende Notizen → Folie als „keine Notizen“ markieren. Spike mit vorhandenen, fehlenden und gelöschten Notizplatzhaltern. Keynote/Google Slides → lokaler PPTX-Export durch Nutzer [QC01] |
 | MVP | `.rtf` | Rich-Text-Skripte [QC03][QC04] | `striprtf` (BSD-3) [QC18][QC28] | Nur Text; Farberhalt erst Stufe 2 (eigener RTF-Tokenizer) |
 | MVP | `.pdf` (Textlayer) | Reden, freigegebene Skripte [QC03] | `pypdf` (BSD-3) [QC15][QC26], Fallback `pdfminer.six` (MIT) [QC16][QC27] | Keine OCR; klare Meldung bei Bild-/verschlüsseltem PDF. **Kein PyMuPDF** (AGPL) [QC17] |
 | **Stufe 2** | `.odt` | LibreOffice Writer | `odfdo` (Apache-2.0) [QC14][QC25] | |
@@ -134,9 +134,9 @@ Untrusted-Input-Regeln für OOXML/ODF/XML [QC06][QC09][QC10]: Größenlimit je D
 
 Textream liefert eine Web-Oberfläche per HTTP und Zustände per WebSocket (100-ms-Takt) – ohne erkennbare Loopback-Bindung, Origin-Prüfung oder Authentifizierung [QB05][QB10]. Unser Design:
 
-- Standard **aus**. Wenn an: Bindung `127.0.0.1` (kein Firewall-Dialog).
+- Standard **aus**. Wenn an: Bindung `127.0.0.1`/`::1` (kein Firewall-Dialog). Die folgende LAN-Freigabe ist nur Bestandteil, wenn § 12 Nr. 6 positiv entschieden wird.
 - „Im WLAN freigeben“ ist eine bewusst gestartete Sitzung: Bindung nur an gewählte private LAN-Adresse, kryptografisch zufälliges Einmal-Token im QR-Link (`qrcode`, BSD-artig [QB14]), Ablaufzeit, Token-Prüfung vor HTTP **und** WebSocket, strenge Host-/Origin-Prüfung, sichtbarer Sitzungsindikator und Ein-Klick-Beenden.
-- Framework: FastAPI/uvicorn mit In-Memory-Broadcast (genügt für einen Prozess) [QB13].
+- Framework: FastAPI/uvicorn mit In-Memory-Broadcast (genügt für einen Prozess) [QB13]. FastAPI lädt Swagger-UI/ReDoc standardmäßig von einem CDN → produktiv `docs_url=None`, `redoc_url=None`, `openapi_url=None`; falls Doku ausgeliefert wird, alle Assets versionsfixiert im Paket.
 - Web-UI vollständig im Paket, keine CDN-Skripte/-Fonts.
 - TLS mit selbstsigniertem Zertifikat nur als Expertenoption (Browserwarnungen).
 - Funktionen: Skript ersetzen/bearbeiten, Start/Stopp, Tempo, Sprung zu Marker, Fortschrittsanzeige.
@@ -146,7 +146,7 @@ Textream liefert eine Web-Oberfläche per HTTP und Zustände per WebSocket (100-
 1. **Abhängigkeits-Allowlist + Lockfile** (Hashes); keine Pakete mit Updater/Telemetrie.
 2. Falls irgendeine Abhängigkeit `huggingface_hub` zieht: `HF_HUB_OFFLINE=1`, `HF_HUB_DISABLE_TELEMETRY=1`, `HF_HUB_DISABLE_UPDATE_CHECK=1` vor dem Import setzen [QB16] – besser: Abhängigkeit vermeiden.
 3. **Laufzeitwächter:** Beim Start wird ein Socket-Guard installiert, der ausgehende Verbindungen außer Loopback und (bei aktiver Director-Sitzung) dem eigenen LAN-Listen-Port blockiert und protokolliert.
-4. **CI-Tests:** (a) statische Suche nach URLs/Updater/Telemetrie im Code und Paket; (b) Testsuite und Paket-Smoke-Test in netzlosem Namespace (Linux `unshare -n`) bzw. `pytest-socket`; (c) Socket-Monitoring während eines 10-Minuten-Sitzungsszenarios; (d) Prüfung, dass kein Modell-/Tokenizer-/Segmenter-Download versucht wird [QA05][QA06][QA21].
+4. **CI-Tests** (erste Fassung bereits in Phase 0, siehe § 10): (a) statische Suche nach URLs/Updater/Telemetrie im Code und Paket; (b) Testsuite und Paket-Smoke-Test in netzlosem Namespace (Linux `unshare -n`) bzw. `pytest-socket`; (c) Socket-Monitoring während eines 10-Minuten-Sitzungsszenarios; (d) Prüfung, dass kein Modell-/Tokenizer-/Segmenter-Download versucht wird [QA05][QA06][QA21]; (e) Aufruf aller ausgelieferten Web-Routen (inkl. ggf. `/docs`, `/redoc`) im Netzlos-Test.
 5. **SBOM** (CycloneDX Python [QB15] + Qt-SPDX [QB08]) und Lizenzbericht als Release-Artefakt.
 6. Lokale Daten: Skripte und Einstellungen nur im Benutzerprofil; keine Audioaufzeichnung standardmäßig; optionales Debug-Log enthält keine Transkripte, außer der Nutzer aktiviert es ausdrücklich.
 
@@ -164,7 +164,7 @@ Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate*
 
 | Phase | Inhalt | Ergebnis / Gate |
 |---|---|---|
-| **0 – Spikes & Messung** | (a) Vosk-small-DE/EN und whisper.cpp-small/base auf Ziel-Laptop: Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 6 Skripte DE/EN, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Lizenz-LICENSE-Abgleich aller Kandidaten (Vosk-Code, webrtcvad, markdown-it-py, webvtt-py, Qt-Module) | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
+| **0 – Spikes & Messung** | (0) **Zuerst Offline-Gate:** Netzlos-Smoke-Test (Linux `unshare -n` bzw. gesperrte Firewall) inkl. Import aller Abhängigkeiten und Start/Ende; jeder festgestellte Egress ist No-Go, bevor weitere Spikes laufen; (a) Vosk-small-DE/EN und whisper.cpp-small/base auf Ziel-Laptop: Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 6 Skripte DE/EN, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Lizenzbericht je Artefakt (Lizenztext, Copyright, SPDX) für Qt-Module und Modellgewichte; (f) Fidelity-Korpus je Format: leere Datei, nicht-UTF-8, lange Absätze, mehrere Cues, gemischte Auszeichnung, leere PPTX-Notizen, ausgeblendete Folien, OOXML mit externen Beziehungen, ZIP-Bombe, verschlüsseltes und bildbasiertes PDF, VTT/SRT mit Zeitcode und `NOTE` | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
 | **1 – Kern & Import MVP** | Dokumentmodell, Projekt-JSON, Importer TXT/MD/DOCX/PPTX/RTF/PDF mit Sicherheitslimits, Fidelity-Testkorpus | Importtests grün; Fuzz-/Bombentests |
 | **2 – Anzeige & Classic** | Qt-Quick-Prompter, drei Anzeigemodi, Spiegelung, Classic-Scroll 0,5–8 Wörter/s (wie Textream), Tastatursteuerung, Einstellungen | Bedienbarer Teleprompter ohne Sprache |
 | **3 – Wortverfolgung** | Audio, VAD, ASR-Adapter (Spur aus Phase 0), Tracker § 5.3, Dimmen/Lesemarke, sprachaktivierter Modus | Zielwerte § 5.4 auf Testkorpus |
@@ -194,14 +194,15 @@ Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate*
 3. Ziel-Hardware für Phase 0 (konkretes Laptop-Modell, Windows-Version, Meeting-Tool-Versionen).
 4. Ist Englisch gleichrangig oder Deutsch zuerst?
 5. Darf das Installationspaket ~0,6–1 GB groß werden (Whisper small + Vosk), oder bleibt es bei ~150 MB (nur Vosk small)?
+6. **Director im WLAN:** Gilt eine bewusst gestartete LAN-Sitzung zu einem eigenen Gerät (Tablet/Handy des Regieführenden) als zulässig, oder Loopback-only?
 
 ## 13. Bekannte Recherchelücken (vor Umsetzung schließen)
 
 - Deutsches Streaming-Modell für sherpa-onnx/Moonshine mit Lizenz, Größe, WER [A § Lücken 7].
 - Bluetooth-HFP-Verhalten von PortAudio [A § 5].
-- Vosk-Code-Lizenz und webrtcvad-Lizenz aus LICENSE-Dateien [A § Lücken 8].
 - Linux-Mechanismus für Capture-Ausblendung (vermutlich keiner) [B § 3].
 - Nuitka/Briefcase, AV-Fehlalarme, Notarisierung, AppImage/Flatpak [B § 6].
 - OpenDyslexic-Lizenz, belastbare Lesbarkeitswerte für Teleprompter [B § 8].
-- LICENSE-Abgleich für Parser mit leerem PyPI-Lizenzfeld; FDX-Parser; python-pptx-Notizen-API [C § Lücken].
+- FDX-Parser; LICENSE-Abgleich weiterer Parser mit leerem PyPI-Lizenzfeld (screenplain) [C § Lücken].
+- **Im Review verifiziert (2026-11-25):** Vosk-Code Apache-2.0 (`COPYING`); py-webrtcvad MIT plus eingebettete WebRTC-BSD-3-Clause; webvtt-py MIT; markdown-it-py MIT; python-pptx `has_notes_slide`/`notes_slide` [review-plan.md].
 - BIGVU/Teleprompter Premium-Formatumfang nicht belegt [C § Lücken 1].
