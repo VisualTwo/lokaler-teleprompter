@@ -1,6 +1,6 @@
 # PLAN.md – Lokaler Teleprompter mit Wortverfolgung
 
-**Stand:** 2026-11-25 · **Status:** Entwicklungsplan v0.2 (nach unabhängigem Review, `research/_status/review-plan.md`), noch nicht umgesetzt · **Grundlage:** Tiefenrecherche in `research/00-quellen/` (78 Belegdateien QA/QB/QC, Befunde A–C). Quell-IDs in eckigen Klammern verweisen auf `research/00-quellen/belege/`. Bewertungen ohne Quell-ID sind Planungsentscheidungen.
+**Stand:** 2026-11-25 · **Status:** Entwicklungsplan v0.3 (Review eingearbeitet; Entscheidungen E1–E4 vom 2026-11-25), noch nicht umgesetzt · **Grundlage:** Tiefenrecherche in `research/00-quellen/` (78 Belegdateien QA/QB/QC, Befunde A–C). Quell-IDs in eckigen Klammern verweisen auf `research/00-quellen/belege/`. Bewertungen ohne Quell-ID sind Planungsentscheidungen.
 
 ## 1. Ziel und harte Anforderungen
 
@@ -15,11 +15,18 @@ Ein Teleprompter nach dem Vorbild von Textream (macOS, Swift) [QA18][QB01], aber
 
 **Bewusst ausgeschlossen:** Textreams Update-Check beim Start [QA01][QB06], Apple-Spracherkennung `SFSpeechRecognizer` (nicht plattformübergreifend; Netz-/Datenschutzsemantik nicht übertragbar) [QA18][QA01], Pflicht-Abhängigkeit von LibreOffice wie bei QPrompt [QC02].
 
-## 2. Annahmen (zu bestätigen)
+## 2. Entscheidungen und Annahmen
 
-- **A1 Plattformreihenfolge:** Windows zuerst (Konzernumfeld), dann macOS, Linux zuletzt. Begründung: Nur unter Windows ist das Ausblenden aus Bildschirmfreigaben überhaupt dokumentiert machbar [QB02]; macOS hat dafür keinen tragfähigen Weg mehr [QB17], Linux keinen belegten [B-befunde § 3].
-- **A2 Verteilung:** zunächst interner Pilot (nicht öffentlicher Vertrieb). Trotzdem LGPL-konform bauen, damit spätere Weitergabe möglich bleibt [QB08].
-- **A3 Modelle** werden mit dem Installer ausgeliefert oder per bewusster, manueller Modellpaket-Installation (Datei vom Nutzer/IT) eingespielt – nie automatisch aus dem Internet.
+Entschieden durch Andreas am 2026-11-25:
+
+- **E1 Plattform:** Windows zuerst – verbindlich. macOS danach, Linux zuletzt. Begründung: Nur unter Windows ist das Ausblenden aus Bildschirmfreigaben dokumentiert machbar [QB02]; macOS hat dafür keinen tragfähigen Weg mehr [QB17], Linux keinen belegten [B-befunde § 3].
+- **E2 Verteilung:** Das Tool wird **kostenfrei öffentlich zur Verfügung gestellt** (siehe § 9a). Damit gelten die Weitergabepflichten aller gebündelten Komponenten von Anfang an, nicht erst später.
+- **E3 Sprache:** **Deutsch vorrangig.** Akzeptanztests, Zielwerte § 5.4, Normalisierungsregeln (Zahlen, Abkürzungen) und Testkorpus werden zuerst für Deutsch erfüllt; Englisch folgt mit eigener Abnahme, ohne Deutsch zu blockieren. UI-Texte zweisprachig, Standard Deutsch.
+- **E4 Messgerät Phase 0:** Andreas’ **Honor MagicBook**. Genaues Modell, CPU, RAM, Windows-Version und Mikrofon werden zu Beginn von Phase 0 protokolliert (§ 10).
+
+Weiterhin Annahme:
+
+- **A3 Modelle** werden mit dem Installer ausgeliefert oder per bewusster, manueller Modellpaket-Installation (Datei vom Nutzer) eingespielt – nie automatisch aus dem Internet.
 
 ## 3. Architektur
 
@@ -152,11 +159,23 @@ Textream liefert eine Web-Oberfläche per HTTP und Zustände per WebSocket (100-
 
 ## 9. Packaging und Betrieb
 
-- **Windows (Pilot):** PyInstaller **onedir** (einfacher zu debuggen, transparenter) [QB12]; per-user-Installation ohne Adminrechte; **Code-Signing früh**, weil Windows 11 24H2+ Mikrofon-Policies nur signierte Win32-Apps gezielt adressieren kann [QB20]. Mikrofon-Datenschutzeinstellung im Ersteinrichtungsdialog erklären.
+- **Windows (zuerst, E1):** PyInstaller **onedir** (einfacher zu debuggen, transparenter) [QB12]; per-user-Installation ohne Adminrechte; **Code-Signing früh, für öffentliche Weitergabe zwingend (§ 9a)**, weil Windows 11 24H2+ Mikrofon-Policies nur signierte Win32-Apps gezielt adressieren kann [QB20]. Mikrofon-Datenschutzeinstellung im Ersteinrichtungsdialog erklären.
 - **macOS:** `NSMicrophoneUsageDescription` [QB19], Hardened Runtime mit Entitlement `com.apple.security.device.audio-input` [QB18], Signierung und Notarisierung (Details offen).
 - **Linux:** AppImage oder Flatpak – offen, Flatpak-Mikrofonportal prüfen.
 - Vergleich Nuitka/Briefcase sowie Antivirus-Verhalten im Packaging-Spike (offene Lücke).
 - Modellpakete getrennt versioniert, mit SHA-256 geprüft, Lizenzdateien beigelegt.
+
+## 9a. Öffentliche kostenfreie Weitergabe (aus E2)
+
+Kostenfrei heißt nicht pflichtenfrei. Vor dem ersten öffentlichen Release gilt:
+
+- **Qt/PySide6 (LGPLv3):** dynamisch gelinkt lassen (PyInstaller-onedir erfüllt das praktisch), Nutzern den Austausch der Qt-/PySide6-Bibliotheken ermöglichen, LGPL-Text und Hinweis auf die Bezugsquelle des Qt-Quellcodes beilegen, keine GPL-only-Qt-Module [QB08]. Vor Release mit Qt-Lizenz-FAQ gegenprüfen.
+- **Weitere Komponenten:** Lizenztexte und Copyright-Vermerke aller gebündelten Pakete und Modelle in `THIRD_PARTY_NOTICES` (aus SBOM generiert, § 8). Vosk-Modelle und Vosk-Code Apache-2.0 [QA13][review-plan.md], Whisper-Gewichte und whisper.cpp MIT [QA19][QA20]. **Ausgeschlossen:** Komponenten mit nichtkommerziellen, AGPL- oder unklaren Lizenzen (Moonshine-Legacy-Nicht-Englisch-Modelle [QA08], PyMuPDF [QC17], pysrt [QC19]) – auch bei kostenfreier Weitergabe, weil Nutzer das Tool beruflich einsetzen können.
+- **Eigene Lizenz:** offen (§ 12 Nr. 4). Vorschlag Apache-2.0 oder MIT, damit Konzerne es ohne Rechtsprüfungsaufwand einsetzen können; GPL wäre möglich, erschwert aber Unternehmenseinsatz.
+- **Code-Signing:** Für öffentliche Windows-Downloads zwingend einplanen (SmartScreen-Warnungen, Mikrofon-Policies ab Windows 11 24H2 [QB20]). Kostenfreie oder günstige Optionen für Open-Source-Projekte vor Phase 5 recherchieren – nicht belegt.
+- **Updates:** Kein In-App-Update-Check (H1). Neue Versionen nur über manuell aufgerufene Release-Seite; In-App-Hinweis höchstens „Version x.y, Release-Seite: …“ als Text.
+- **Transparenz:** Datenschutzhinweis im Installer/README: „verarbeitet Mikrofonaudio ausschließlich lokal, keine Netzwerkverbindungen“; Egress-Testbericht und SBOM je Release veröffentlichen, damit Dritte H1 nachprüfen können.
+- **Haftungsausschluss** in der Lizenz; keine Zusage, dass das Overlay in Bildschirmfreigaben unsichtbar bleibt (§ 4).
 
 ## 10. Umsetzungsphasen
 
@@ -164,14 +183,14 @@ Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate*
 
 | Phase | Inhalt | Ergebnis / Gate |
 |---|---|---|
-| **0 – Spikes & Messung** | (0) **Zuerst Offline-Gate:** Netzlos-Smoke-Test (Linux `unshare -n` bzw. gesperrte Firewall) inkl. Import aller Abhängigkeiten und Start/Ende; jeder festgestellte Egress ist No-Go, bevor weitere Spikes laufen; (a) Vosk-small-DE/EN und whisper.cpp-small/base auf Ziel-Laptop: Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 6 Skripte DE/EN, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Lizenzbericht je Artefakt (Lizenztext, Copyright, SPDX) für Qt-Module und Modellgewichte; (f) Fidelity-Korpus je Format: leere Datei, nicht-UTF-8, lange Absätze, mehrere Cues, gemischte Auszeichnung, leere PPTX-Notizen, ausgeblendete Folien, OOXML mit externen Beziehungen, ZIP-Bombe, verschlüsseltes und bildbasiertes PDF, VTT/SRT mit Zeitcode und `NOTE` | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
+| **0 – Spikes & Messung** | (0) **Zuerst Offline-Gate:** Netzlos-Smoke-Test (Linux `unshare -n` bzw. gesperrte Firewall) inkl. Import aller Abhängigkeiten und Start/Ende; jeder festgestellte Egress ist No-Go, bevor weitere Spikes laufen; (a) Gerätesteckbrief Honor MagicBook (Modell, CPU, RAM, Windows-Build, internes Mikrofon + ein Headset) protokollieren; Vosk-small-DE (zuerst) und -EN sowie whisper.cpp-small/base auf diesem Gerät: Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 4 deutsche + 2 englische Skripte, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Lizenzbericht je Artefakt (Lizenztext, Copyright, SPDX) für Qt-Module und Modellgewichte; (f) Fidelity-Korpus je Format: leere Datei, nicht-UTF-8, lange Absätze, mehrere Cues, gemischte Auszeichnung, leere PPTX-Notizen, ausgeblendete Folien, OOXML mit externen Beziehungen, ZIP-Bombe, verschlüsseltes und bildbasiertes PDF, VTT/SRT mit Zeitcode und `NOTE` | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
 | **1 – Kern & Import MVP** | Dokumentmodell, Projekt-JSON, Importer TXT/MD/DOCX/PPTX/RTF/PDF mit Sicherheitslimits, Fidelity-Testkorpus | Importtests grün; Fuzz-/Bombentests |
 | **2 – Anzeige & Classic** | Qt-Quick-Prompter, drei Anzeigemodi, Spiegelung, Classic-Scroll 0,5–8 Wörter/s (wie Textream), Tastatursteuerung, Einstellungen | Bedienbarer Teleprompter ohne Sprache |
 | **3 – Wortverfolgung** | Audio, VAD, ASR-Adapter (Spur aus Phase 0), Tracker § 5.3, Dimmen/Lesemarke, sprachaktivierter Modus | Zielwerte § 5.4 auf Testkorpus |
 | **4 – Plattform Windows** | WDA-Ausblendung mit Statusanzeige, Kamera-Versatz, Mehrmonitor, Mikrofonrechte-Dialog | Capture-Matrix dokumentiert |
 | **5 – Offline-Nachweis & Packaging Windows** | Socket-Guard, CI-Egress-Tests, SBOM, signierter onedir-Installer per-user | Pilot-Build; Egress-Test grün |
 | **6 – Director Mode** | Loopback-Standard, LAN-Sitzung mit Token/QR, lokale Web-UI | Sicherheitstest (Token, Ablauf, Origin) |
-| **7 – Pilot** | 3–5 Nutzer, reale Aufnahmen/Meetings; Fehlerliste | Pilotbericht |
+| **7 – Pilot / öffentliche Beta** | 3–5 Nutzer, danach öffentliche Beta mit THIRD_PARTY_NOTICES, SBOM und Egress-Bericht (§ 9a), reale Aufnahmen/Meetings; Fehlerliste | Pilotbericht |
 | **8 – Stufe-2-Formate & macOS** | ODT, VTT/SRT, Fountain, RTF-Farben; macOS-Build mit Safe-Area, Notarisierung | |
 | 9 – Linux, Stufe 3 | nach Bedarf | |
 
@@ -187,14 +206,16 @@ Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate*
 | Bösartige Dokumente | Absturz/DoS | § 6.1, Hilfsprozess mit Timeout |
 | Ein-Entwickler-Abhängigkeit wie bei Textream | Wartungsstau | klare Modulgrenzen, Tests, Doku |
 
-## 12. Offene Entscheidungen für Andreas
+## 12. Entscheidungen
 
-1. Plattformreihenfolge (Annahme A1: Windows zuerst) bestätigen.
-2. Nur interner Gebrauch oder spätere Weitergabe (Lizenzpflichten Qt/Modelle)?
-3. Ziel-Hardware für Phase 0 (konkretes Laptop-Modell, Windows-Version, Meeting-Tool-Versionen).
-4. Ist Englisch gleichrangig oder Deutsch zuerst?
-5. Darf das Installationspaket ~0,6–1 GB groß werden (Whisper small + Vosk), oder bleibt es bei ~150 MB (nur Vosk small)?
-6. **Director im WLAN:** Gilt eine bewusst gestartete LAN-Sitzung zu einem eigenen Gerät (Tablet/Handy des Regieführenden) als zulässig, oder Loopback-only?
+Entschieden (2026-11-25): Windows zuerst (E1), kostenfreie öffentliche Weitergabe (E2), Deutsch vorrangig (E3), Messung auf Honor MagicBook (E4).
+
+Noch offen:
+
+1. Genaues MagicBook-Modell (Prozessor, RAM, Windows-Version) – wird spätestens zu Beginn von Phase 0 abgelesen.
+2. Paketgröße: ~150 MB (nur Vosk small) oder bis ~1 GB (zusätzlich Whisper small)? Vorschlag: Basisinstaller mit Vosk, Whisper als optionales, separat herunterladbares Modellpaket, das der Nutzer manuell einspielt (A3).
+3. **Director im WLAN:** Gilt eine bewusst gestartete LAN-Sitzung zu einem eigenen Gerät als zulässig, oder Loopback-only? Bis zur Entscheidung: Loopback-only.
+4. Lizenz des eigenen Quellcodes (§ 9a) und Ort der Veröffentlichung (z. B. GitHub-Releases).
 
 ## 13. Bekannte Recherchelücken (vor Umsetzung schließen)
 
