@@ -6,3 +6,4 @@
 - 2026-11-25: Entscheidungen E1–E4 (Windows zuerst, kostenfrei öffentlich, Deutsch vorrangig, Honor MagicBook) → PLAN.md v0.3, neuer § 9a.
 - 2026-11-25: E3 bestätigt; E5 Paketgröße minimieren → § 9b Prüfauftrag Phase 0.
 - 2026-11-25: E4 präzisiert: Honor MagicBook Pro 14; gedrosseltes Messprofil ergänzt.
+- 2026-11-25: E4 CPU Core Ultra 9 285H; E6 WLAN-Director gewünscht; E7 GitHub privat.

@@ -8,7 +8,7 @@ Ein Teleprompter nach dem Vorbild von Textream (macOS, Swift) [QA18][QB01], aber
 
 | ID | Anforderung | Abnahmekriterium |
 |---|---|---|
-| H1 | **Vollständig lokal.** Keine Weitergabe von Audio, Text, Metadaten oder Nutzungsdaten an externe Dienste oder Anwendungen. Kein Update-Check, keine Telemetrie, keine Modell-Downloads zur Laufzeit, keine CDN-Assets, keine Cloud- oder Office-Konvertierung. | Egress-Test (§ 8) besteht mit gesperrtem Netz; Socket-Monitoring zeigt nur Loopback. **Einzige mögliche Ausnahme (Entscheidung offen, § 12 Nr. 6):** eine bewusst gestartete LAN-Director-Sitzung zu einem eigenen Gerät; Zielgerät, IP, Token, Ablaufzeit und aktive Freigabe werden sichtbar protokolliert. Solange nicht entschieden, gilt Loopback-only und der Egress-Test wertet keinen LAN-Pfad als konform. |
+| H1 | **Vollständig lokal.** Keine Weitergabe von Audio, Text, Metadaten oder Nutzungsdaten an externe Dienste oder Anwendungen. Kein Update-Check, keine Telemetrie, keine Modell-Downloads zur Laufzeit, keine CDN-Assets, keine Cloud- oder Office-Konvertierung. | Egress-Test (§ 8) besteht mit gesperrtem Netz; Socket-Monitoring zeigt nur Loopback. **Einzige Ausnahme (E6):** eine bewusst gestartete LAN-Director-Sitzung zu einem eigenen Gerät; Zielgerät, IP, Token, Ablaufzeit und aktive Freigabe werden sichtbar protokolliert. Außerhalb einer aktiven Sitzung wertet der Egress-Test jeden LAN-Pfad als Verstoß. |
 | H2 | **Formate entsprechen realen Szenarien** (Präsentation, Video/Schulung, Rede, Drehbuch, Transkript). | Formatstufen § 6 mit Fidelity-Testkorpus. |
 | H3 | Deutsch und Englisch, CPU-only auf einem Business-Laptop ohne dedizierte GPU. | Messwerte aus Phase 0 erfüllen § 5.4. |
 | H4 | Drei Betriebsarten wie Textream: Wortverfolgung, Classic (feste Geschwindigkeit), sprachaktiviert. | Funktionstests je Modus. |
@@ -23,7 +23,9 @@ Entschieden durch Andreas am 2026-11-25:
 - **E2 Verteilung:** Das Tool wird **kostenfrei öffentlich zur Verfügung gestellt** (siehe § 9a). Damit gelten die Weitergabepflichten aller gebündelten Komponenten von Anfang an, nicht erst später.
 - **E3 Sprache:** **Deutsch vorrangig.** Akzeptanztests, Zielwerte § 5.4, Normalisierungsregeln (Zahlen, Abkürzungen) und Testkorpus werden zuerst für Deutsch erfüllt; Englisch folgt mit eigener Abnahme, ohne Deutsch zu blockieren. UI-Texte zweisprachig, Standard Deutsch.
 - **E5 Paketgröße:** so klein wie möglich, **nicht „riesig“, wenn vermeidbar**. Die konkrete Größe wird in Phase 0 gemessen und entschieden (§ 9b), nicht vorab festgelegt.
-- **E4 Messgerät Phase 0:** Andreas’ **Honor MagicBook Pro 14**. Das Modell existiert laut Hersteller-/Händlerangaben in mehreren Generationen (u. a. Intel Core Ultra 5 125H, Core Ultra 9 285H, Core Ultra X9 388H; bis 32 GB RAM; Stand Websuche 2026-11-25, nicht am Gerät verifiziert). Exakte CPU, RAM, Windows-Build und Mikrofon werden zu Beginn von Phase 0 am Gerät protokolliert.
+- **E6 Fernsteuerung im WLAN:** **gewünscht** (Andreas, 2026-11-25). Damit gilt die enge H1-Ausnahme: eine bewusst gestartete LAN-Director-Sitzung zu einem eigenen Gerät ist kein externer Dienst. Bedingungen nach § 7 (Standard aus, Einmal-Token, Ablaufzeit, Origin-Prüfung, sichtbarer Indikator, Protokoll von Zielgerät/IP/Token-Ablauf); der Egress-Test erlaubt ausschließlich diesen Listen-Port im lokalen Netz und nur während einer aktiven Sitzung.
+- **E7 Veröffentlichung:** GitHub, **zunächst privates Repository**. Öffentlich erst nach Lizenzentscheidung (§ 12) und Release-Gate § 9a.
+- **E4 Messgerät Phase 0:** Andreas’ **Honor MagicBook Pro 14 mit Intel Core Ultra 9 285H** (Angabe Andreas, 2026-11-25). RAM, Windows-Build und Mikrofon werden zu Beginn von Phase 0 am Gerät protokolliert.
   - **Folge:** Das Gerät ist voraussichtlich deutlich stärker als ein typischer Business-Laptop. Damit H3 (CPU-only auf Business-Laptop) nicht nur auf Spitzenhardware belegt wird, misst Phase 0 zusätzlich mit gedrosseltem Profil: ASR auf 2 bzw. 4 Threads begrenzt, Windows-Energiesparmodus, Akkubetrieb. Abnahme gilt erst, wenn § 5.4 auch im gedrosselten Profil erfüllt ist.
   - NPU/iGPU-Beschleunigung bleibt außerhalb des Umfangs (H3 = CPU-only); allenfalls spätere, optionale Spur nach eigener Recherche.
 
@@ -144,7 +146,7 @@ Untrusted-Input-Regeln für OOXML/ODF/XML [QC06][QC09][QC10]: Größenlimit je D
 
 Textream liefert eine Web-Oberfläche per HTTP und Zustände per WebSocket (100-ms-Takt) – ohne erkennbare Loopback-Bindung, Origin-Prüfung oder Authentifizierung [QB05][QB10]. Unser Design:
 
-- Standard **aus**. Wenn an: Bindung `127.0.0.1`/`::1` (kein Firewall-Dialog). Die folgende LAN-Freigabe ist nur Bestandteil, wenn § 12 Nr. 6 positiv entschieden wird.
+- Standard **aus**. Wenn an: Bindung `127.0.0.1`/`::1` (kein Firewall-Dialog). Die folgende LAN-Freigabe ist Bestandteil des Produkts (E6).
 - „Im WLAN freigeben“ ist eine bewusst gestartete Sitzung: Bindung nur an gewählte private LAN-Adresse, kryptografisch zufälliges Einmal-Token im QR-Link (`qrcode`, BSD-artig [QB14]), Ablaufzeit, Token-Prüfung vor HTTP **und** WebSocket, strenge Host-/Origin-Prüfung, sichtbarer Sitzungsindikator und Ein-Klick-Beenden.
 - Framework: FastAPI/uvicorn mit In-Memory-Broadcast (genügt für einen Prozess) [QB13]. FastAPI lädt Swagger-UI/ReDoc standardmäßig von einem CDN → produktiv `docs_url=None`, `redoc_url=None`, `openapi_url=None`; falls Doku ausgeliefert wird, alle Assets versionsfixiert im Paket.
 - Web-UI vollständig im Paket, keine CDN-Skripte/-Fonts.
@@ -225,14 +227,13 @@ Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate*
 
 ## 12. Entscheidungen
 
-Entschieden (2026-11-25): Windows zuerst (E1), kostenfreie öffentliche Weitergabe (E2), Deutsch vorrangig (E3, bestätigt), Messung auf Honor MagicBook (E4), Paket so klein wie möglich (E5).
+Entschieden (2026-11-25): Windows zuerst (E1), kostenfreie öffentliche Weitergabe (E2), Deutsch vorrangig (E3), Messung auf Honor MagicBook Pro 14 / Core Ultra 9 285H (E4), Paket so klein wie möglich (E5), WLAN-Fernsteuerung (E6), GitHub zunächst privat (E7).
 
 Noch offen:
 
-1. Generation des MagicBook Pro 14 (Prozessor, RAM, Windows-Version) – wird zu Beginn von Phase 0 am Gerät abgelesen.
+1. RAM und Windows-Build des MagicBook Pro 14 – werden zu Beginn von Phase 0 am Gerät abgelesen.
 2. Paketgröße: Grundsatz entschieden (E5, klein halten); konkrete Zusammensetzung nach Messung in Phase 0 (§ 9b).
-3. **Director im WLAN:** Gilt eine bewusst gestartete LAN-Sitzung zu einem eigenen Gerät als zulässig, oder Loopback-only? Bis zur Entscheidung: Loopback-only.
-4. Lizenz des eigenen Quellcodes (§ 9a) und Ort der Veröffentlichung (z. B. GitHub-Releases).
+3. Lizenz des eigenen Quellcodes (§ 9a) – spätestens vor dem Wechsel des Repositorys auf öffentlich.
 
 ## 13. Bekannte Recherchelücken (vor Umsetzung schließen)
 
