@@ -23,7 +23,9 @@ Entschieden durch Andreas am 2026-11-25:
 - **E2 Verteilung:** Das Tool wird **kostenfrei öffentlich zur Verfügung gestellt** (siehe § 9a). Damit gelten die Weitergabepflichten aller gebündelten Komponenten von Anfang an, nicht erst später.
 - **E3 Sprache:** **Deutsch vorrangig.** Akzeptanztests, Zielwerte § 5.4, Normalisierungsregeln (Zahlen, Abkürzungen) und Testkorpus werden zuerst für Deutsch erfüllt; Englisch folgt mit eigener Abnahme, ohne Deutsch zu blockieren. UI-Texte zweisprachig, Standard Deutsch.
 - **E5 Paketgröße:** so klein wie möglich, **nicht „riesig“, wenn vermeidbar**. Die konkrete Größe wird in Phase 0 gemessen und entschieden (§ 9b), nicht vorab festgelegt.
-- **E4 Messgerät Phase 0:** Andreas’ **Honor MagicBook**. Genaues Modell, CPU, RAM, Windows-Version und Mikrofon werden zu Beginn von Phase 0 protokolliert (§ 10).
+- **E4 Messgerät Phase 0:** Andreas’ **Honor MagicBook Pro 14**. Das Modell existiert laut Hersteller-/Händlerangaben in mehreren Generationen (u. a. Intel Core Ultra 5 125H, Core Ultra 9 285H, Core Ultra X9 388H; bis 32 GB RAM; Stand Websuche 2026-11-25, nicht am Gerät verifiziert). Exakte CPU, RAM, Windows-Build und Mikrofon werden zu Beginn von Phase 0 am Gerät protokolliert.
+  - **Folge:** Das Gerät ist voraussichtlich deutlich stärker als ein typischer Business-Laptop. Damit H3 (CPU-only auf Business-Laptop) nicht nur auf Spitzenhardware belegt wird, misst Phase 0 zusätzlich mit gedrosseltem Profil: ASR auf 2 bzw. 4 Threads begrenzt, Windows-Energiesparmodus, Akkubetrieb. Abnahme gilt erst, wenn § 5.4 auch im gedrosselten Profil erfüllt ist.
+  - NPU/iGPU-Beschleunigung bleibt außerhalb des Umfangs (H3 = CPU-only); allenfalls spätere, optionale Spur nach eigener Recherche.
 
 Weiterhin Annahme:
 
@@ -198,7 +200,7 @@ Jede Phase endet mit einem prüfbaren Ergebnis; Phase 0 ist ein **Go/No-Go-Gate*
 
 | Phase | Inhalt | Ergebnis / Gate |
 |---|---|---|
-| **0 – Spikes & Messung** | (0) **Zuerst Offline-Gate:** Netzlos-Smoke-Test (Linux `unshare -n` bzw. gesperrte Firewall) inkl. Import aller Abhängigkeiten und Start/Ende; jeder festgestellte Egress ist No-Go, bevor weitere Spikes laufen; (a) Gerätesteckbrief Honor MagicBook (Modell, CPU, RAM, Windows-Build, internes Mikrofon + ein Headset) protokollieren; Vosk-small-DE (zuerst) und -EN sowie whisper.cpp-small/base auf diesem Gerät: Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 4 deutsche + 2 englische Skripte, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Paketgrößen-Prüfung nach § 9b; (e2) Lizenzbericht je Artefakt (Lizenztext, Copyright, SPDX) für Qt-Module und Modellgewichte; (f) Fidelity-Korpus je Format: leere Datei, nicht-UTF-8, lange Absätze, mehrere Cues, gemischte Auszeichnung, leere PPTX-Notizen, ausgeblendete Folien, OOXML mit externen Beziehungen, ZIP-Bombe, verschlüsseltes und bildbasiertes PDF, VTT/SRT mit Zeitcode und `NOTE` | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
+| **0 – Spikes & Messung** | (0) **Zuerst Offline-Gate:** Netzlos-Smoke-Test (Linux `unshare -n` bzw. gesperrte Firewall) inkl. Import aller Abhängigkeiten und Start/Ende; jeder festgestellte Egress ist No-Go, bevor weitere Spikes laufen; (a) Gerätesteckbrief Honor MagicBook Pro 14 (Generation, CPU, RAM, Windows-Build, internes Mikrofon + ein Headset) protokollieren; Vosk-small-DE (zuerst) und -EN sowie whisper.cpp-small/base auf diesem Gerät, jeweils normal und im gedrosselten Profil (E4): Latenz, CPU, RAM; (b) Tracker-Prototyp gegen Testkorpus (≥ 4 deutsche + 2 englische Skripte, je ≥ 5 Min., mit Versprechern, Auslassungen, Wiederholungen, Zahlen, Eigennamen); (c) WDA-Test gegen Teams, Zoom, OBS, Snipping Tool; (d) python-pptx-Notizen- und python-docx-Formatierungs-Spike; (e) Paketgrößen-Prüfung nach § 9b; (e2) Lizenzbericht je Artefakt (Lizenztext, Copyright, SPDX) für Qt-Module und Modellgewichte; (f) Fidelity-Korpus je Format: leere Datei, nicht-UTF-8, lange Absätze, mehrere Cues, gemischte Auszeichnung, leere PPTX-Notizen, ausgeblendete Folien, OOXML mit externen Beziehungen, ZIP-Bombe, verschlüsseltes und bildbasiertes PDF, VTT/SRT mit Zeitcode und `NOTE` | Messbericht; Entscheidung Spur A/B; Zielwerte § 5.4 bestätigt oder angepasst |
 | **1 – Kern & Import MVP** | Dokumentmodell, Projekt-JSON, Importer TXT/MD/DOCX/PPTX/RTF/PDF mit Sicherheitslimits, Fidelity-Testkorpus | Importtests grün; Fuzz-/Bombentests |
 | **2 – Anzeige & Classic** | Qt-Quick-Prompter, drei Anzeigemodi, Spiegelung, Classic-Scroll 0,5–8 Wörter/s (wie Textream), Tastatursteuerung, Einstellungen | Bedienbarer Teleprompter ohne Sprache |
 | **3 – Wortverfolgung** | Audio, VAD, ASR-Adapter (Spur aus Phase 0), Tracker § 5.3, Dimmen/Lesemarke, sprachaktivierter Modus | Zielwerte § 5.4 auf Testkorpus |
@@ -227,7 +229,7 @@ Entschieden (2026-11-25): Windows zuerst (E1), kostenfreie öffentliche Weiterga
 
 Noch offen:
 
-1. Genaues MagicBook-Modell (Prozessor, RAM, Windows-Version) – wird spätestens zu Beginn von Phase 0 abgelesen.
+1. Generation des MagicBook Pro 14 (Prozessor, RAM, Windows-Version) – wird zu Beginn von Phase 0 am Gerät abgelesen.
 2. Paketgröße: Grundsatz entschieden (E5, klein halten); konkrete Zusammensetzung nach Messung in Phase 0 (§ 9b).
 3. **Director im WLAN:** Gilt eine bewusst gestartete LAN-Sitzung zu einem eigenen Gerät als zulässig, oder Loopback-only? Bis zur Entscheidung: Loopback-only.
 4. Lizenz des eigenen Quellcodes (§ 9a) und Ort der Veröffentlichung (z. B. GitHub-Releases).
