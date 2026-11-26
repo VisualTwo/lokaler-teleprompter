@@ -92,7 +92,8 @@ def build_units(rendered: RenderedDocument, lang: str) -> list[Unit]:
     spoken = rendered.spoken_tokens()
     for position, token in enumerate(spoken):
         following = spoken[position + 1].text if position + 1 < len(spoken) else ""
-        for word in spoken_words(token.text, lang, following):
+        preceding = spoken[position - 1].text if position else ""
+        for word in spoken_words(token.text, lang, following, preceding):
             if not word:
                 continue
             if word in stop:

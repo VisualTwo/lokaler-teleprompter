@@ -1,3 +1,5 @@
+import pytest
+
 from teleprompter.core.cues import apply_cues
 from teleprompter.core.model import Block, Document
 from teleprompter.tracking.normalize import normalize_recognized, spoken_words
@@ -121,6 +123,42 @@ def test_split_compound_numbers_are_joined():
     tracker, _ = make_tracker("Wir zählen 2026 Teilnehmende und freuen uns.")
     speak(tracker, "wir zählen zwei tausend sechsundzwanzig teilnehmende")
     assert word_at(tracker) == "und"
+
+
+def unit_words(text, language="de"):
+    tracker, _ = make_tracker(text, language)
+    return [u.word for u in tracker.units]
+
+
+@pytest.mark.parametrize(
+    "written, spoken",
+    [
+        ("um 14:30 Uhr", "um vierzehn uhr dreissig"),
+        ("um 14.30 Uhr.", "um vierzehn uhr dreissig"),
+        ("um 14:00 Uhr,", "um vierzehn uhr"),
+        ("um 1:15 Uhr", "um ein uhr fünfzehn"),
+        ("um 14:30 beginnt", "um vierzehn uhr dreissig beginnt"),
+        ("14:30–15:00 Uhr", "vierzehn uhr dreissig fünfzehn uhr"),
+        ("der 14:30-Uhr-Termin", "der vierzehn uhr dreissig uhr termin"),
+        ("um 14 Uhr", "um vierzehn uhr"),
+        ("bis 14:30. Uhren ticken", "bis vierzehn uhr dreissig uhren ticken"),
+        ("bis 14:30. Uhr kaputt", "bis vierzehn uhr dreissig uhr kaputt"),
+        ("die Uhr tickt", "die uhr tickt"),
+        ("Version 14.30 ist da", "version vierzehn punkt dreissig ist da"),
+    ],
+)
+def test_clock_times_read_the_word_uhr_only_once(written, spoken):
+    assert unit_words(written) == spoken.split()
+
+
+def test_follows_reading_over_a_clock_time():
+    tracker, rendered = make_tracker("Wir treffen uns um 14:30 Uhr im Besprechungsraum.")
+    speak(tracker, "wir treffen uns um vierzehn uhr dreißig")
+    # Direkt nach „dreißig“ ist als Nächstes „im“ dran – nicht noch ein „Uhr“.
+    assert word_at(tracker) == "im"
+    assert rendered.tokens[tracker.token].text == "im"
+    speak(tracker, "im besprechungsraum")
+    assert tracker.state == "done"
 
 
 def test_german_numbers():

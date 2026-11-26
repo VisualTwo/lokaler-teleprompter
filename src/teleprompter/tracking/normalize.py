@@ -74,6 +74,9 @@ STOPWORDS: dict[str, frozenset[str]] = {
 _EDGE_PUNCT = "\"'„“”‚‘’«»‹›()[]{}<>.,;:!?…–—-*_/|+=~^`´#"
 _NUMBER_RE = re.compile(r"^(?P<sign>[-−–+]?)(?P<num>\d[\d.,'’]*\d|\d)$")
 _TIME_RE = re.compile(r"^(\d{1,2}):(\d{2})$")
+_DOTTED_TIME_RE = re.compile(r"^([01]?\d|2[0-3])\.([0-5]\d)$")
+# Wort, das mit einer Uhrzeit endet (auch „14:30–15:00“).
+_ENDS_WITH_TIME_RE = re.compile(r"(?<!\d)(?:\d{1,2}:\d{2}|(?:[01]?\d|2[0-3])\.[0-5]\d)$")
 _SPLIT_RE = re.compile(r"[-‐‑/–—]+")
 _LETTERS_DIGITS_RE = re.compile(r"\d+|[^\W\d_]+")
 
@@ -128,11 +131,29 @@ def _cardinal(value: int, lang: str) -> list[str]:
     return numbers.german_cardinal(value) if lang == "de" else numbers.english_cardinal(value)
 
 
-def spoken_words(token: str, lang: str = "de", next_token: str = "") -> list[str]:
+def _time_words(match: re.Match, lang: str) -> list[str]:
+    """„14:30“ wird „vierzehn Uhr dreißig“ bzw. „fourteen thirty“ gelesen."""
+    hours, minutes = int(match.group(1)), int(match.group(2))
+    words = _cardinal(hours, lang)
+    if lang == "de":
+        words = (["ein"] if hours == 1 else words) + ["uhr"]
+    if minutes:
+        words += _cardinal(minutes, lang)
+    return [clean(w) for w in words]
+
+
+def spoken_words(
+    token: str, lang: str = "de", next_token: str = "", previous_token: str = ""
+) -> list[str]:
     """Erwartete gesprochene Wörter (bereinigt) für ein Skript-Token."""
     table = ABBREVIATIONS.get(lang, {})
     stripped = unicodedata.normalize("NFKC", token).strip()
     key = re.sub(r"\s+", "", stripped).casefold().strip("\"'„“”‚‘’«»()[]{}!?;:,")
+    # In „14:30 Uhr“ steckt das „Uhr“ schon in der Aussprache der Zeit; ein Satzzeichen
+    # dazwischen („… um 14:30. Uhren …“) trennt die beiden Wörter dagegen.
+    if lang == "de" and clean(stripped) == "uhr":
+        if _ENDS_WITH_TIME_RE.search(previous_token.rstrip("\"'“”»)]")):
+            return []
     for candidate in (key, key.rstrip(".") + "."):
         if candidate in table and (candidate == key or len(candidate) > 3):
             return [clean(w) for w in table[candidate]]
@@ -157,11 +178,11 @@ def spoken_words(token: str, lang: str = "de", next_token: str = "") -> list[str
         return prefix_symbol + suffix
 
     time = _TIME_RE.match(core.rstrip(".,"))
+    # Schreibweise „14.30“ ist nur vor „Uhr“ sicher eine Uhrzeit.
+    if not time and lang == "de" and clean(next_token) == "uhr":
+        time = _DOTTED_TIME_RE.match(core)
     if time:
-        hours, minutes = int(time.group(1)), int(time.group(2))
-        middle = ["uhr"] if lang == "de" else []
-        words = _cardinal(hours, lang) + middle + (_cardinal(minutes, lang) if minutes else [])
-        return [clean(w) for w in words]
+        return _time_words(time, lang)
 
     # Ordinalzahl: deutsche Schreibweise „3.“ mitten im Satz.
     ordinal = False
@@ -182,7 +203,10 @@ def spoken_words(token: str, lang: str = "de", next_token: str = "") -> list[str
         piece = clean(part)
         if not piece:
             continue
-        if any(ch.isdigit() for ch in piece):
+        in_range = _TIME_RE.match(part)  # „14:30–15:00“, „14:30-Uhr-Termin“
+        if in_range:
+            words += _time_words(in_range, lang)
+        elif any(ch.isdigit() for ch in piece):
             # Mischformen wie „A4“ oder „5G“ in Buchstaben und Zahlen zerlegen.
             for chunk in _LETTERS_DIGITS_RE.findall(piece):
                 if chunk.isdigit():
