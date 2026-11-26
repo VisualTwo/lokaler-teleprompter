@@ -38,7 +38,7 @@ COLOR_SCHEMES = {
     "yellow": ("#000000", "#ffe45c", "#7a6f35", "#7fd4ff"),
     "light": ("#fafafa", "#141414", "#9a9a9a", "#0b6e66"),
 }
-_RESTART_RECOGNITION = {"mode", "microphone", "engine", "script_language"}
+_RESTART_RECOGNITION = {"mode", "microphone", "script_language"}
 _RERENDER = {"background_color", "text_color", "spoken_color", "marker_color", "line_spacing"}
 _RELOAD_SESSION = {"speak_headings", "script_language"}
 
@@ -478,7 +478,7 @@ class Controller(QObject):
     def _start_recognition(self) -> None:
         self._stop_recognition()
         generation = self._generation
-        mode, engine_name = self.config.mode, self.config.engine
+        mode = self.config.mode
         language, microphone = self.config.script_language, self.config.microphone
         self._status, self._status_detail = "status.starting", ""
 
@@ -486,7 +486,7 @@ class Controller(QObject):
             engine = None
             try:
                 if mode == "word":
-                    engine = self._create_engine(engine_name, language)
+                    engine = self._create_engine(language)
                 self._recognitionStarted.emit(generation, (engine, microphone))
             except AsrUnavailable as error:
                 self._recognitionStarted.emit(generation, str(error))
@@ -496,14 +496,10 @@ class Controller(QObject):
 
         threading.Thread(target=work, name="erkennung-start", daemon=True).start()
 
-    def _create_engine(self, name: str, language: str):
-        model = models.find_model(name, language)
+    def _create_engine(self, language: str):
+        model = models.find_model("vosk", language)
         if model is None:
             raise AsrUnavailable(self._tr("model.missing"))
-        if name == "whisper":
-            from ..asr.whisper_engine import WhisperEngine
-
-            return WhisperEngine(model, language)
         from ..asr.vosk_engine import VoskEngine
 
         return VoskEngine(model)

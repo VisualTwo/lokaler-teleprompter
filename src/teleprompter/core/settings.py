@@ -21,7 +21,6 @@ class Settings:
     script_language: str = "de"
     mode: str = "word"
     display_mode: str = "floating"
-    engine: str = "vosk"
     microphone: str = ""  # Gerätename; leer = Systemstandard
     speed_wps: float = 2.3
     font_size: int = 36
@@ -87,7 +86,6 @@ class Settings:
             ("display_mode", DISPLAY_MODES),
             ("ui_language", ("de", "en")),
             ("script_language", ("de", "en")),
-            ("engine", ("vosk", "whisper")),
         ):
             if getattr(self, name) not in allowed:
                 setattr(self, name, getattr(defaults, name))

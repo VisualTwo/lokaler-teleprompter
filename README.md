@@ -110,7 +110,7 @@ src/teleprompter/
   core/        Dokumentmodell, Cues, Projektdatei, Einstellungen, Session
   importers/   je Format ein Parser, Sicherheitsgrenzen, Hilfsprozess
   tracking/    Normalisierung (Zahlen, Abkürzungen) und Wortverfolgung
-  asr/ audio/  Vosk, whisper.cpp, Mikrofon, Sprachtor
+  asr/ audio/  Vosk (whisper.cpp nur für Messungen), Mikrofon, Sprachtor
   platforms/   Windows (Aufnahmeschutz, Kürzel), macOS-Gerüst
   director/    Fernsteuerung (Starlette), Standard aus
   security/    Netzwächter

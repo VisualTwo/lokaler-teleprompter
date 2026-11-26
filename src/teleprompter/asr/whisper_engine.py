@@ -1,5 +1,8 @@
 """whisper.cpp (Spur B) mit Commit-Schicht nach LocalAgreement (PLAN § 5.2).
 
+Nur für Messungen (``scripts/measure.py``): In Phase 0 verfehlte die Spur die
+Zielwerte für Deutsch, deshalb bietet die Anwendung sie nicht an.
+
 Whisper streamt nicht von selbst. Der wachsende Audiopuffer wird in festen
 Abständen neu transkribiert; bestätigt gilt der gemeinsame Anfang zweier
 aufeinanderfolgender Hypothesen. Es wird nur eine lokale Modelldatei geladen:

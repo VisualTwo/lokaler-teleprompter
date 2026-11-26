@@ -13,7 +13,7 @@
 | Frage | Ergebnis |
 |---|---|
 | Offline-Gate | bestanden (Abschnitt 3), mit der dort genannten Einschränkung |
-| Erkennungsspur | **Spur A (Vosk small)**. Spur B (whisper.cpp) verfehlt die Zielwerte für Deutsch in jedem Profil und bleibt Zusatzoption |
+| Erkennungsspur | **Spur A (Vosk small)**. Spur B (whisper.cpp) verfehlt die Zielwerte für Deutsch in jedem Profil und wird in der Anwendung nicht angeboten |
 | Vosk-Grammatik (§ 5.3 Nr. 7) | **verworfen**: rund 25 falsche Sprünge je 10 Minuten (Deutsch); aus der Oberfläche entfernt |
 | Zielwerte § 5.4 | mit synthetischer Stimme erfüllt; Bestätigung mit echter Stimme offen |
 | Go/No-Go | **Go unter Vorbehalt** der Messung mit echter Stimme und Mikrofon |
@@ -123,7 +123,7 @@ scheinbaren Treffern.
 
 Die Teilmenge ist klein (90–120 s je Skript), das reicht für eine Absage, nicht
 für eine Feinbewertung. Gemessen mit Commit-Schicht, Schritt 1 s, 6 Threads
-(eco4: 4). Die App begrenzt die Encoder-Länge (`audio_ctx`) auf die
+(eco4: 4). Die Anbindung begrenzt die Encoder-Länge (`audio_ctx`) auf die
 Pufferlänge; das ist im Einzelaufruf rund doppelt so schnell (base, 6 Threads:
 0,47–0,51 s voll gegenüber 0,15–0,27 s begrenzt).
 

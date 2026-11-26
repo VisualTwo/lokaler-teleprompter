@@ -55,7 +55,7 @@ ApplicationWindow {
     }
     FileDialog {
         id: modelDialog
-        nameFilters: ["Modellpaket (*.zip *.bin)"]
+        nameFilters: ["Modellpaket (*.zip)"]
         onAccepted: backend.installModel(selectedFile)
     }
 

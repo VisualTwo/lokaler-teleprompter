@@ -403,6 +403,13 @@ def test_settings_are_validated(tmp_path):
     assert settings.load(path) == settings.Settings()
 
 
+def test_old_engine_setting_is_ignored(tmp_path):
+    path = tmp_path / "s.json"
+    path.write_text(json.dumps({"engine": "whisper", "font_size": 40}), encoding="utf-8")
+    loaded = settings.load(path)
+    assert loaded.font_size == 40 and not hasattr(loaded, "engine")
+
+
 def test_data_dir_override(tmp_path, monkeypatch):
     monkeypatch.setenv("TELEPROMPTER_HOME", str(tmp_path / "heim"))
     assert paths.data_dir() == tmp_path / "heim"

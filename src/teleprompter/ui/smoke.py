@@ -71,7 +71,7 @@ def run_smoke_test(application, controller, window, warnings, folder: Path) -> i
         report["schritte"][name] = value
 
     def check_engine() -> None:
-        engine = controller._create_engine("vosk", "de")
+        engine = controller._create_engine("de")
         engine.accept(bytes(32000))
         engine.finish()
         engine.close()

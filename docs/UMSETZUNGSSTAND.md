@@ -39,6 +39,7 @@ offen · ☐ nicht begonnen
 | `odfdo`, `webvtt-py`, `screenplain` | eigene schmale Leser | weniger Abhängigkeiten (E5) |
 | `cyclonedx-bom` | eigener SBOM-Erzeuger | eine Abhängigkeit weniger |
 | Vosk-Grammatik (§ 5.3 Nr. 7) | nicht wählbar | A/B-Test: rund 25 falsche Sprünge je 10 min |
+| Spur B als optionales Zusatzpaket (§ 5.2, § 9b) | in der Anwendung nicht wählbar; Code bleibt für Messungen | verfehlt die Zielwerte für Deutsch (Entscheidung 2026-11-26) |
 | Token „vor HTTP“ | Token im Link, Einlösen erst per Knopfdruck | Link-Vorschauen auf Handys verbrauchen das Einmal-Token sonst |
 
 Eigene Festlegungen, die der Plan offenließ: Überschriften werden standardmäßig
@@ -71,6 +72,4 @@ den veröffentlichten SHA-1-Werten überein).
 * Während der Wiedergabe bittet die App Windows, Bildschirm und Rechner wach zu
   halten. Die Wirkung ist am Gerät nicht geprüft; beim Messen verhinderte die
   reine Systemsperre den modernen Standby nicht. Vor einem Auftritt testen.
-* Die Modellsuche nutzt je Sprache das erste passende Katalogmodell; für Whisper
-  also immer `base`.
 * macOS- und Linux-Pfade sind nie ausgeführt worden.

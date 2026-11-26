@@ -27,13 +27,6 @@ ColumnLayout {
         keys: ["de", "en"]
         labels: ["Deutsch", "English"]
     }
-    SettingChoice {
-        Layout.fillWidth: true
-        label: backend.t["engine"]
-        name: "engine"
-        keys: ["vosk", "whisper"]
-        labels: [backend.t["engine.vosk"], backend.t["engine.whisper"]]
-    }
     SettingCheck { Layout.fillWidth: true; name: "speak_headings"; label: backend.t["headings"] }
     SettingCheck { Layout.fillWidth: true; name: "skip_hidden_slides"; label: backend.t["hidden.slides"] }
     Button { text: backend.t["model.install"]; onClicked: page.installRequested() }
