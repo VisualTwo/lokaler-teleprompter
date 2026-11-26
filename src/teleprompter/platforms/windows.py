@@ -16,6 +16,7 @@ from .base import CONFIRMED, OFF, REQUESTED, UNAVAILABLE, CaptureStatus, Platfor
 WDA_NONE = 0x00
 WDA_EXCLUDEFROMCAPTURE = 0x11
 MIN_BUILD = 19041  # Windows 10, Version 2004
+ES_SYSTEM_REQUIRED, ES_DISPLAY_REQUIRED, ES_CONTINUOUS = 0x1, 0x2, 0x80000000
 
 WM_HOTKEY = 0x0312
 MOD_ALT, MOD_CONTROL, MOD_NOREPEAT = 0x1, 0x2, 0x4000
@@ -40,7 +41,12 @@ def windows_build() -> int:
 class WindowsAdapter(PlatformAdapter):
     name = "windows"
 
-    def __init__(self, user32=None, build: int | None = None) -> None:
+    def __init__(self, user32=None, build: int | None = None, kernel32=None) -> None:
+        if kernel32 is None:
+            kernel32 = ctypes.WinDLL("kernel32")
+            kernel32.SetThreadExecutionState.argtypes = [wintypes.DWORD]
+            kernel32.SetThreadExecutionState.restype = wintypes.DWORD
+        self.kernel32 = kernel32
         self.build = windows_build() if build is None else build
         if user32 is None:
             user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -76,6 +82,19 @@ class WindowsAdapter(PlatformAdapter):
         if readable and current.value == WDA_EXCLUDEFROMCAPTURE:
             return CaptureStatus(CONFIRMED, "capture.confirmed")
         return CaptureStatus(REQUESTED, "capture.requested")
+
+    # ----- Wach bleiben ------------------------------------------------------
+
+    def keep_awake(self, active: bool) -> None:
+        """Beim Vorlesen tippt niemand – ohne dies ginge der Bildschirm aus.
+
+        Gilt nur für diesen Prozess und ändert keine Energieeinstellungen. Muss
+        immer aus demselben Thread aufgerufen werden.
+        """
+        flags = ES_CONTINUOUS
+        if active:
+            flags |= ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
+        self.kernel32.SetThreadExecutionState(flags)
 
     # ----- Mikrofon ---------------------------------------------------------
 

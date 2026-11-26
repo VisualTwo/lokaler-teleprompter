@@ -12,7 +12,7 @@ EXCLUDED_DISTRIBUTIONS = {
 EXCLUDED_MODULES = sorted(
     {"vosk", "requests", "urllib3", "certifi", "idna", "tqdm", "srt", "numpy", "pywhispercpp",
      "xlsxwriter", "_pywhispercpp", "tkinter", "unittest", "pytest", "_pytest", "pydoc_data",
-     "ssl", "_ssl", "ftplib", "smtplib", "poplib", "imaplib", "nntplib", "xmlrpc",
+     "ftplib", "smtplib", "poplib", "imaplib", "nntplib", "xmlrpc",
      "PySide6.QtWidgets", "PySide6.QtSql", "PySide6.QtTest", "PySide6.QtDesigner",
      "PySide6.QtHelp", "PySide6.QtPrintSupport", "PySide6.QtSvgWidgets", "PySide6.QtUiTools",
      "PySide6.QtOpenGLWidgets", "PySide6.QtQuickWidgets", "PySide6.QtDBus", "PySide6.QtConcurrent"}
@@ -41,9 +41,36 @@ QT_REMOVE = (
     "pyside6/plugins/sqldrivers/", "pyside6/plugins/designer/", "pyside6/plugins/printsupport/",
     "pyside6/plugins/qmltooling/", "pyside6/plugins/tls/", "pyside6/plugins/networkinformation/",
     "pyside6/plugins/styles/",
+    # Netzfunktionen, die niemand braucht.
+    "pyside6/plugins/generic/", "pyside6/qml/qtnetwork/", "assetdownloader",
+    "libssl-3-x64", "libcrypto-3-x64",
+    # Betriebssystembestandteile: Windows 10 und neuer bringt sie selbst mit.
+    "api-ms-win-", "ucrtbase.dll",
+    # Nicht benutzte Zusätze.
+    "qt6quicknativestyle", "qt6quickcontrols2native", "pyside6/qml/qtquick/controls/native/",
+    "pyside6/qml/qtquick/tooling/", "pyside6/qml/qtquick/shapes/designhelpers/",
+    "pyside6/qml/qtqml/designsupport/", "pyside6/qml/qtqml/xmllistmodel/",
+    "qt6qmlxmllistmodel", "qt6qmllocalstorage", "qt6qmldesignsupport",
+    "platforms/qdirect2d.dll", "platforms/qminimal.dll",
+    "imageformats/qtiff", "imageformats/qicns", "imageformats/qtga", "imageformats/qwbmp",
+    "imageformats/qwebp", "imageformats/qgif", "imageformats/qjpeg",
+    "pil/_avif", "pil/_webp", "pil/_imagingft", "pil/_imagingcms", "pil/_imagingtk",
     # ASIO unterliegt der Steinberg-Lizenz und wird nicht weitergegeben.
     "-asio.dll", "libportaudio32bit", "libportaudioarm64", "libportaudio.dylib",
 )
+
+
+# Darf in *keiner* Variante ausgeliefert werden (Lizenz oder H1).
+FORBIDDEN = (
+    "virtualkeyboard", "qtvkb",  # Qt Virtual Keyboard: nur GPL oder kommerziell
+    "-asio.dll", "assetdownloader", "libssl-3-x64", "libcrypto-3-x64", "webengine",
+    "pyside6/plugins/tls/", "pyside6/plugins/generic/",
+)
+
+
+def allowed(destination: str) -> bool:
+    path = destination.replace("\\", "/").lower()
+    return not any(pattern in path for pattern in FORBIDDEN)
 
 
 def keep(destination: str) -> bool:

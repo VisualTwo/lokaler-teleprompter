@@ -19,7 +19,8 @@ ColumnLayout {
                 Layout.fillWidth: true
                 readonly property var hosts: ["127.0.0.1"].concat(backend.lanAddresses)
                 model: [backend.t["remote.local"]].concat(backend.lanAddresses.map(a => backend.t["remote.lan"] + a))
-                onPressedChanged: if (pressed) backend.refreshDevices()
+                // Adressen neu lesen, sobald die Seite sichtbar wird.
+                onVisibleChanged: if (visible) backend.refreshDevices()
             }
         }
         RowLayout {

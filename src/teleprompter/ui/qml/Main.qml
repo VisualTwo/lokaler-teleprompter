@@ -194,9 +194,9 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
-                Button { text: "⏮"; ToolTip.text: backend.t["restart"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("start") }
-                Button { text: "⏪"; ToolTip.text: backend.t["marker.back"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("previous_marker") }
-                Button { text: "◀"; ToolTip.text: backend.t["sentence.back"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("back") }
+                Button { text: "↺"; font.pixelSize: 18; Accessible.name: backend.t["restart"]; ToolTip.text: backend.t["restart"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("start") }
+                Button { text: "⇤"; font.pixelSize: 18; Accessible.name: backend.t["marker.back"]; ToolTip.text: backend.t["marker.back"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("previous_marker") }
+                Button { text: "←"; font.pixelSize: 18; Accessible.name: backend.t["sentence.back"]; ToolTip.text: backend.t["sentence.back"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("back") }
                 Button {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 52
@@ -206,8 +206,8 @@ ApplicationWindow {
                     text: backend.playing ? "⏸  " + backend.t["pause"] : "▶  " + backend.t["play"]
                     onClicked: backend.toggle()
                 }
-                Button { text: "▶"; ToolTip.text: backend.t["sentence.next"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("forward") }
-                Button { text: "⏩"; ToolTip.text: backend.t["marker.next"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("next_marker") }
+                Button { text: "→"; font.pixelSize: 18; Accessible.name: backend.t["sentence.next"]; ToolTip.text: backend.t["sentence.next"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("forward") }
+                Button { text: "⇥"; font.pixelSize: 18; Accessible.name: backend.t["marker.next"]; ToolTip.text: backend.t["marker.next"]; ToolTip.visible: hovered; enabled: backend.hasDocument; onClicked: backend.action("next_marker") }
             }
             ProgressBar { Layout.fillWidth: true; value: backend.progress }
             RowLayout {

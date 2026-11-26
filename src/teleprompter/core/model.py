@@ -52,7 +52,7 @@ class Block:
         if self.kind == "cue":
             return f"[{self.text}]"
         if self.kind == "pause":
-            return f"⏸ {self.text or 'Pause'}"
+            return f"‖ {self.text or 'Pause'}"
         if self.kind == "marker":
             return f"▶ {self.text or 'Marke'}"
         if self.kind == "slide_break":

@@ -6,7 +6,9 @@ in ``bericht.json``; Rückgabewert 0 bedeutet bestanden.
 
 from __future__ import annotations
 
+import ctypes
 import json
+import sys
 import time
 import traceback
 from pathlib import Path
@@ -26,9 +28,34 @@ SAMPLE = (
 )
 
 
+def peak_memory_mb() -> int | None:
+    """Höchster Arbeitsspeicherbedarf dieses Prozesses (nur Windows)."""
+    if sys.platform != "win32":
+        return None
+
+    class Counters(ctypes.Structure):
+        _fields_ = [("cb", ctypes.c_ulong), ("faults", ctypes.c_ulong)] + [
+            (name, ctypes.c_size_t)
+            for name in ("peak", "working", "a", "b", "c", "d", "pagefile", "peak_pagefile")
+        ]
+
+    kernel32 = ctypes.WinDLL("kernel32")
+    kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+    psapi = ctypes.WinDLL("psapi")
+    psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
+    counters = Counters()
+    counters.cb = ctypes.sizeof(counters)
+    if not psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+        return None
+    return round(counters.peak / 1024 / 1024)
+
+
 def run_smoke_test(application, controller, window, warnings, folder: Path) -> int:
     folder.mkdir(parents=True, exist_ok=True)
-    report: dict = {"schritte": {}, "fehler": []}
+    report: dict = {"schritte": {}, "fehler": [], "meldungen": []}
+    controller.message.connect(
+        lambda heading, text: report["meldungen"].append(f"{heading}: {text}")
+    )
 
     def prompter_window():
         return next(
@@ -43,7 +70,26 @@ def run_smoke_test(application, controller, window, warnings, folder: Path) -> i
     def check(name: str, value) -> None:
         report["schritte"][name] = value
 
+    def check_engine() -> None:
+        engine = controller._create_engine("vosk", "de")
+        engine.accept(bytes(32000))
+        engine.finish()
+        engine.close()
+        check("spracherkennung", "geladen")
+
     def steps():
+        # Dateien im Unterordner „eingaben“ über den Hilfsprozess importieren.
+        for path in sorted((folder / "eingaben").glob("*")):
+            controller.open_path(path)
+            yield 300
+            while controller.busy:
+                yield 200
+            title = controller.session.document.source_format
+            check(f"import {path.name}", title)
+            if title != path.suffix.lstrip("."):
+                report["fehler"].append(f"Import {path.name} fehlgeschlagen")
+        controller.set_document(Document())
+        check_engine()
         if controller.session.document.blocks == [] and not controller.busy:
             document = Document(blocks=apply_cues(paragraphs(SAMPLE)), title="Selbsttest",
                                 source_format="txt")
@@ -113,11 +159,13 @@ def run_smoke_test(application, controller, window, warnings, folder: Path) -> i
 
     def finish() -> None:
         controller.shutdown()
+        report["ram_spitze_mb"] = peak_memory_mb()
         report["qml_warnungen"] = list(warnings)
         report["gesperrte_netzzugriffe"] = [f"{v.event} {v.target}" for v in policy.violations]
         report["dauer_s"] = round(time.monotonic() - started, 1)
         report["bestanden"] = not (
-            report["fehler"] or report["qml_warnungen"] or report["gesperrte_netzzugriffe"]
+            report["fehler"] or report["meldungen"] or report["qml_warnungen"]
+            or report["gesperrte_netzzugriffe"]
         )
         (folder / "bericht.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8"

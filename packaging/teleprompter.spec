@@ -34,7 +34,12 @@ import importlib.util
 vosk_dir = Path(importlib.util.find_spec("vosk").submodule_search_locations[0])
 binaries = [(str(dll), "vosk") for dll in vosk_dir.glob("*.dll")]
 
+# Die Importer werden erst zur Laufzeit geladen. ``collect_submodules`` findet sie
+# nur, wenn das Paket schon hier importierbar ist – sonst liefert es still nichts.
+sys.path.insert(0, str(ROOT / "src"))
 hidden = collect_submodules("teleprompter") + collect_submodules("uvicorn")
+if "teleprompter.importers.word" not in hidden:
+    raise SystemExit("Untermodule von teleprompter wurden nicht gefunden.")
 
 a = Analysis(
     [str(SOURCE / "__main__.py")],
@@ -48,9 +53,23 @@ a = Analysis(
 if trim:
     a.binaries = [item for item in a.binaries if bundle.keep(item[0])]
     a.datas = [item for item in a.datas if bundle.keep(item[0])]
-else:
-    a.binaries = [item for item in a.binaries if "-asio.dll" not in item[0].lower()]
-    a.datas = [item for item in a.datas if "-asio.dll" not in item[0].lower()]
+
+a.binaries = [item for item in a.binaries if bundle.allowed(item[0])]
+a.datas = [item for item in a.datas if bundle.allowed(item[0])]
+
+# Nur Dateien aus Projekt, Python und Windows – nie Zufallsfunde aus dem PATH.
+trusted = [
+    os.path.normcase(os.path.abspath(p))
+    for p in (ROOT, sys.prefix, sys.base_prefix, os.environ.get("SystemRoot", r"C:\Windows"))
+]
+foreign = [
+    f"{name} <- {source}"
+    for name, source, _ in list(a.binaries) + list(a.datas)
+    if source and not any(os.path.normcase(os.path.abspath(source)).startswith(t + os.sep) for t in trusted)
+    and not name.lower().startswith(("api-ms-win-", "ucrtbase"))
+]
+if foreign:
+    raise SystemExit("Fremde Dateien im Paket:\n" + "\n".join(foreign))
 
 pyz = PYZ(a.pure)
 exe = EXE(

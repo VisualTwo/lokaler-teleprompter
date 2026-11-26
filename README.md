@@ -73,6 +73,13 @@ ODT, SRT, VTT, Fountain, Zwischenablage, Projektdatei `.tprompt.json`.
 .venv\Scripts\python.exe -X utf8 scripts\wda_check.py
 ```
 
+Gebautes Paket prüfen (Selbsttest und Netzbeobachtung; `--visible` zeigt echte
+Fenster):
+
+```powershell
+.venv\Scripts\python.exe -X utf8 scripts\check_package.py
+```
+
 Messung der Erkennung (nutzt die lokale Windows-Sprachausgabe als Tonquelle):
 
 ```powershell

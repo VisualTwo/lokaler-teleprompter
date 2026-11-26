@@ -241,11 +241,12 @@ class Controller(QObject):
             self.documentChanged.emit()
             self.message.emit(self._tr("import.failed"), error)
             return
-        self._source = path
-        self.set_document(document)
+        self.set_document(document, path)
 
-    def set_document(self, document: Document) -> None:
+    def set_document(self, document: Document, source: Path | None = None) -> None:
+        """``source``: Datei, die mit anderer Zeichenkodierung neu lesbar ist."""
         self.pause()
+        self._source = source
         document.language = self.config.script_language
         self.session.speak_headings = self.config.speak_headings
         self.session.load(document)
@@ -266,10 +267,8 @@ class Controller(QObject):
         except ImportFailure as error:
             self.message.emit(self._tr("import.failed"), error.message)
             return
-        if document.is_empty():
-            return
-        self._source = None
-        self.set_document(document)
+        if not document.is_empty():
+            self.set_document(document)
 
     @Slot(QUrl)
     def saveProject(self, url: QUrl) -> None:
@@ -441,6 +440,7 @@ class Controller(QObject):
             self.prompterRequested.emit(True)
         self.session.set_speed(self.config.speed_wps)
         self.session.play()
+        self.adapter.keep_awake(True)
         self._cursor_changed()
         if self.config.mode in ("word", "voice"):
             self._start_recognition()
@@ -456,6 +456,7 @@ class Controller(QObject):
     def pause(self) -> None:
         was = self.session.playing
         self.session.pause()
+        self.adapter.keep_awake(False)
         self._tick.stop()
         self._stop_recognition()
         if was:
@@ -859,7 +860,6 @@ class Controller(QObject):
             )
             if not document.is_empty():
                 token = self.session.token
-                self._source = None
                 self.set_document(document)
                 self._seek(min(token, len(self.session.rendered.tokens)))
         elif kind == "end":

@@ -81,9 +81,11 @@ def _worker(path: str, options: dict, connection, memory: int) -> None:
     except MemoryError:
         connection.send(("error", ("memory", "Die Datei braucht beim Lesen zu viel Speicher.")))
     except BaseException as error:  # alles melden, nichts nach außen durchreichen
-        connection.send(
-            ("error", ("corrupt", f"Die Datei konnte nicht gelesen werden ({type(error).__name__})."))
-        )
+        # Modulnamen sind unbedenklich und zeigen sofort ein unvollständiges Paket.
+        detail = type(error).__name__
+        if isinstance(error, ImportError) and error.name:
+            detail += f": {error.name}"
+        connection.send(("error", ("corrupt", f"Die Datei konnte nicht gelesen werden ({detail}).")))
     finally:
         connection.close()
 

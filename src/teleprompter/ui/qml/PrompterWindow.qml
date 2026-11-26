@@ -112,8 +112,8 @@ Window {
             spacing: 4
             component Control: ToolButton { palette.buttonText: "#ffffff"; focusPolicy: Qt.NoFocus }
             Control { text: backend.playing ? "⏸" : "▶"; onClicked: backend.toggle() }
-            Control { text: "◀"; onClicked: backend.action("back") }
-            Control { text: "▶▶"; onClicked: backend.action("forward") }
+            Control { text: "←"; onClicked: backend.action("back") }
+            Control { text: "→"; onClicked: backend.action("forward") }
             Control { text: "A−"; onClicked: backend.action("smaller") }
             Control { text: "A+"; onClicked: backend.action("bigger") }
             Control { text: "✕"; onClicked: win.close() }

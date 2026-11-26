@@ -18,6 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "packaging"))
 PACKAGE = "LokalerTeleprompter"
 
 
@@ -63,6 +64,12 @@ def main() -> int:
 
     environment = dict(os.environ, TELEPROMPTER_MODELS=arguments.models,
                        TELEPROMPTER_TRIM="0" if arguments.no_trim else "1")
+    if sys.platform == "win32":
+        # Suchpfad bereinigen, sonst sammelt PyInstaller DLLs fremder Programme ein.
+        windows = os.environ.get("SystemRoot", r"C:\Windows")
+        environment["PATH"] = os.pathsep.join(
+            [str(Path(sys.executable).parent), sys.base_prefix, str(Path(windows) / "System32"), windows]
+        )
     subprocess.run(
         [sys.executable, "-m", "PyInstaller", "--noconfirm", "--log-level", "WARN",
          "--distpath", str(ROOT / "dist"), "--workpath", str(ROOT / "build"),
@@ -76,6 +83,12 @@ def main() -> int:
     for script in ("install.ps1", "uninstall.ps1", "LIESMICH.txt"):
         shutil.copy(ROOT / "packaging" / script, folder / script)
 
+    import bundle
+
+    present = [p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()]
+    forbidden = [p for p in present if not bundle.allowed(p)]
+    if forbidden:
+        raise SystemExit("Unzulässige Dateien im Paket:\n" + "\n".join(forbidden))
     name = arguments.name or f"{arguments.models.replace(',', '-')}{'-ungekuerzt' if arguments.no_trim else ''}"
     result = {"variante": name, **sizes(folder)}
     result["gepackt_mb"] = packed_size(folder, ROOT / "dist" / f"{PACKAGE}-{name}.zip")

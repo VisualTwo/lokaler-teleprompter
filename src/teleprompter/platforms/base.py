@@ -37,6 +37,9 @@ class PlatformAdapter:
     def open_microphone_settings(self) -> bool:
         return False
 
+    def keep_awake(self, active: bool) -> None:
+        """Bildschirm und Rechner wach halten, solange der Prompter läuft."""
+
 
 def get_adapter(platform: str) -> PlatformAdapter:
     if platform == "win32":

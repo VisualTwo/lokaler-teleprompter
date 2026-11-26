@@ -44,7 +44,7 @@ def test_classic_pause_holds_and_ends():
     for _ in range(105):  # gut 1 s: zwei Wörter, dann Pause
         session.tick(0.01)
     position = session.position
-    assert session.rendered.tokens[session.token].text == "⏸"
+    assert session.rendered.tokens[session.token].text == "‖"
     for _ in range(150):
         session.tick(0.01)
     assert session.position == position
@@ -361,6 +361,19 @@ def test_windows_capture_status():
     assert WindowsAdapter(FakeUser32(report=1), 26100).set_capture_exclusion(1, True).state == REQUESTED
     old = WindowsAdapter(FakeUser32(), build=18363)
     assert old.set_capture_exclusion(1, True).state == UNAVAILABLE
+
+
+def test_windows_keeps_screen_on_only_while_active():
+    class Kernel:
+        calls = []
+
+        def SetThreadExecutionState(self, flags):
+            self.calls.append(flags)
+
+    adapter = WindowsAdapter(FakeUser32(), build=26100, kernel32=Kernel())
+    adapter.keep_awake(True)
+    adapter.keep_awake(False)
+    assert Kernel.calls == [0x80000003, 0x80000000]
 
 
 @pytest.mark.parametrize("platform", ["darwin", "linux"])

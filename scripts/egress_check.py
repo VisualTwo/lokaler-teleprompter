@@ -15,6 +15,7 @@ lässt die Prüfung scheitern.
 from __future__ import annotations
 
 import argparse
+import ast
 import ctypes
 import ipaddress
 import json
@@ -71,10 +72,17 @@ def static_package(folder: Path) -> list[str]:
     findings = []
     names = [p.relative_to(folder).as_posix().lower() for p in folder.rglob("*")]
     # Reine Python-Module stecken im Archiv der exe; PyInstaller listet sie hier.
-    listing = ROOT / "build" / "teleprompter" / "xref-teleprompter.html"
-    modules = set()
+    listing = ROOT / "build" / "teleprompter" / "PYZ-00.toc"
     if listing.is_file():
-        modules = set(re.findall(r'<a name="([^"]+)"', listing.read_text(encoding="utf-8", errors="replace")))
+        entries = ast.literal_eval(listing.read_text(encoding="utf-8"))[1]
+        tops = {name.split(".")[0] for name, _, _ in entries}
+        for forbidden in FORBIDDEN_PACKAGES:
+            if forbidden.split("/")[0] in tops and "/" not in forbidden:
+                findings.append(f"Programmarchiv enthält das Modul {forbidden}")
+        if "vosk" in tops:
+            findings.append("Programmarchiv enthält das Python-Paket vosk (Autodownload)")
+    else:
+        findings.append("Modulliste des Pakets fehlt (build/teleprompter/PYZ-00.toc)")
     for forbidden in FORBIDDEN_PACKAGES:
         key = forbidden.lower()
         hits = [n for n in names if re.search(rf"(^|/){re.escape(key)}([-./]|$)", n)]

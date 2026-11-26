@@ -115,6 +115,19 @@ def test_word_mode_follows_recognition_events(ui, monkeypatch):
     assert controller.session.token == 4
 
 
+def test_stays_awake_only_while_playing(ui, monkeypatch):
+    _, controller, _, _ = ui
+    states = []
+    monkeypatch.setattr(controller.adapter, "keep_awake", states.append)
+    controller.setSetting("mode", "classic")
+    controller.set_document(document("eins zwei drei vier"))
+    controller.play()
+    assert states[-1] is True
+    controller.pause()
+    assert states[-1] is False
+    controller.setSetting("mode", "word")
+
+
 def test_settings_change_keeps_position(ui):
     _, controller, _, _ = ui
     controller.set_document(document("eins zwei drei vier fünf sechs"))

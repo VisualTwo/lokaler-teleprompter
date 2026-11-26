@@ -39,6 +39,7 @@ DATA = ROOT / "messdaten"
 AUDIO = DATA / "audio"
 RESULTS = DATA / "ergebnisse"
 RATE = 16000
+STALL_SECONDS = 60
 VOICES = {"de": "Microsoft Hedda Desktop", "en": "Microsoft Zira Desktop"}
 SPEECH_RATE = {"de": -2, "en": -2}
 
@@ -354,7 +355,18 @@ def create_engine(args, language: str, threads: int):
     return WhisperEngine(model, language, threads=threads, step_seconds=args.step)
 
 
+def stay_awake() -> None:
+    """Windows bitten, nicht in den Ruhezustand zu gehen.
+
+    Den „modernen Standby“ verhindert das nicht zuverlässig; Läufe mit sehr langen
+    Einzelschritten werden deshalb als ungültig markiert.
+    """
+    if sys.platform == "win32":
+        ctypes.WinDLL("kernel32").SetThreadExecutionState(0x80000000 | 0x00000001)
+
+
 def run(args) -> None:
+    stay_awake()
     profile = apply_profile(args.profile)
     from teleprompter.asr.base import AsrResult
     from teleprompter.audio.pipeline import Processor
@@ -413,6 +425,8 @@ def run(args) -> None:
             laengste_verarbeitung_ms=round(worst * 1000),
         )
         engine.close()
+        if worst > STALL_SECONDS:
+            result["ungueltig"] = "einzelner Schritt dauerte ungewöhnlich lange (Standby?)"
         runs.append(result)
         print(json.dumps(result, ensure_ascii=False), flush=True)
     name = args.engine + (f"-{args.size}" if args.engine == "whisper" else "")
@@ -508,7 +522,8 @@ def report() -> None:
     for path in sorted(RESULTS.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         for language in ("de", "en"):
-            runs = [r for r in data["laeufe"] if r["skript"].startswith(language)]
+            runs = [r for r in data["laeufe"]
+                    if r["skript"].startswith(language) and not r.get("ungueltig")]
             if not runs:
                 continue
             total = summarize(runs)
