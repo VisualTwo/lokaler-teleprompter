@@ -76,6 +76,9 @@ def main() -> int:
          str(ROOT / "packaging" / "teleprompter.spec")],
         cwd=ROOT, env=environment, check=True,
     )
+    # PyInstallers Zwischendatei hat kein „_internal“ neben sich. Wer sie startet,
+    # erhält „Failed to load Python DLL“ – deshalb bleibt nur die exe unter dist.
+    (ROOT / "build" / "teleprompter" / "Teleprompter.exe").unlink(missing_ok=True)
     folder = ROOT / "dist" / PACKAGE
     licenses = folder / "lizenzen"
     subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "license_report.py"), str(licenses)],
