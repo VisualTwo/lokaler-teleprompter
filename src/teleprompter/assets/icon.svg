@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Programmsymbol ab 48 Pixeln: Strichzeichnung auf türkisem Verlauf. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2ee0c4"/>
+      <stop offset="0.55" stop-color="#119d98"/>
+      <stop offset="1" stop-color="#0b4f6c"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="42" y="48" width="172" height="128" rx="20"/>
+    <path d="M128 176 L128 208"/>
+    <path d="M92 212 L164 212"/>
+    <path d="M100 82 L180 82" stroke-opacity="0.50"/>
+    <path d="M100 112 L162 112" stroke-width="14"/>
+    <path d="M100 142 L180 142" stroke-opacity="0.78"/>
+  </g>
+  <path d="M66 101 L83 112 L66 123 Z" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+</svg>

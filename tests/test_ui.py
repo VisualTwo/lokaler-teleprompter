@@ -54,6 +54,28 @@ def test_colors_stay_readable():
         assert contrast(readable(QColor(name), background), background) >= 4.5
 
 
+def test_icon_file_matches_templates():
+    """``icon.ico`` ist erzeugt, enthält alle Größen und passt zu den SVG-Vorlagen."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from PySide6.QtGui import QGuiApplication
+
+    import make_icon
+
+    QGuiApplication.instance() or QGuiApplication([])
+    data = (ROOT / "src/teleprompter/assets/icon.ico").read_bytes()
+    count = int.from_bytes(data[4:6], "little")
+    sizes = [data[6 + 16 * i] or 256 for i in range(count)]
+    assert sizes == list(make_icon.SIZES)
+    assert data == make_icon.build_ico(), "Nach Änderungen scripts/make_icon.py ausführen"
+
+
+def test_window_has_icon(ui):
+    application, *_ = ui
+    icon = application.windowIcon()
+    assert not icon.isNull()
+    assert {16, 32, 256} <= {s.width() for s in icon.availableSizes()}
+
+
 def test_every_string_has_both_languages():
     from teleprompter.ui import i18n
 

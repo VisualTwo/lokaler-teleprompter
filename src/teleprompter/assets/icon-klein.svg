@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- 20 bis 40 Pixel: dickere Linien, weniger Einzelheiten. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#27d3ba"/>
+      <stop offset="0.55" stop-color="#119d98"/>
+      <stop offset="1" stop-color="#0b4f6c"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="52" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="32" y="40" width="192" height="144" rx="24"/>
+    <path d="M128 184 L128 212"/>
+    <path d="M84 222 L172 222"/>
+    <path d="M78 90 L178 90" stroke-width="24"/>
+    <path d="M78 136 L150 136" stroke-opacity="0.70"/>
+  </g>
+</svg>

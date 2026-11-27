@@ -230,6 +230,7 @@ def test_http_requires_token_and_has_no_docs(server):
     assert "default-src 'none'" in headers["content-security-policy"]
     assert "http://" not in page.replace("http://www.w3.org", "") and "https://" not in page
     assert "NONCE" not in page and session.token not in page
+    assert 'href="data:image/svg+xml;base64,' in page and "__ICON__" not in page
 
 
 def test_wrong_host_and_origin_are_rejected(server):

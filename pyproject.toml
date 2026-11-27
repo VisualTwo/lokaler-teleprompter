@@ -13,7 +13,7 @@ requires-python = ">=3.12,<3.14"
 where = ["src"]
 
 [tool.setuptools.package-data]
-teleprompter = ["asr/model_catalog.json", "director/web/*", "ui/qml/*.qml"]
+teleprompter = ["asr/model_catalog.json", "assets/*", "director/web/*", "ui/qml/*.qml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

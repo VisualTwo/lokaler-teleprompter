@@ -94,6 +94,15 @@ Messung der Erkennung (nutzt die lokale Windows-Sprachausgabe als Tonquelle):
 .venv\Scripts\python.exe -X utf8 scripts\measure.py report
 ```
 
+## Programmsymbol
+
+Vorlagen: `src/teleprompter/assets/icon*.svg` (eigene Fassung für 16 und für
+20–40 Pixel). Nach Änderungen `icon.ico` neu erzeugen:
+
+```powershell
+.venv\Scripts\python.exe -X utf8 scripts\make_icon.py
+```
+
 ## Paket bauen
 
 ```powershell

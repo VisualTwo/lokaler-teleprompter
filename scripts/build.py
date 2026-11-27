@@ -55,6 +55,26 @@ def packed_size(folder: Path, archive: Path) -> float:
     return round(archive.stat().st_size / 1e6, 1)
 
 
+def publish(staged: Path, target: Path) -> None:
+    """Fertiges Paket an seinen Platz bringen, ohne den Zielordner selbst zu löschen.
+
+    Ein Editor oder eine Konsole mit diesem Arbeitsverzeichnis sperrt den Ordner,
+    nicht aber seinen Inhalt. Läuft das Programm noch, bleibt die alte Fassung
+    unangetastet.
+    """
+    old = target / "Teleprompter.exe"
+    try:
+        old.unlink(missing_ok=True)
+    except PermissionError as error:
+        raise SystemExit(
+            f"Bitte zuerst den Teleprompter schließen. Das neue Paket liegt in {staged}."
+        ) from error
+    target.mkdir(parents=True, exist_ok=True)
+    for entry in target.iterdir():
+        shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
+    shutil.copytree(staged, target, dirs_exist_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--models", default="de", help="gebündelte Sprachmodelle, z. B. „de,en“")
@@ -70,16 +90,22 @@ def main() -> int:
         environment["PATH"] = os.pathsep.join(
             [str(Path(sys.executable).parent), sys.base_prefix, str(Path(windows) / "System32"), windows]
         )
-    subprocess.run(
-        [sys.executable, "-m", "PyInstaller", "--noconfirm", "--log-level", "WARN",
-         "--distpath", str(ROOT / "dist"), "--workpath", str(ROOT / "build"),
-         str(ROOT / "packaging" / "teleprompter.spec")],
-        cwd=ROOT, env=environment, check=True,
-    )
-    # PyInstallers Zwischendatei hat kein „_internal“ neben sich. Wer sie startet,
-    # erhält „Failed to load Python DLL“ – deshalb bleibt nur die exe unter dist.
-    (ROOT / "build" / "teleprompter" / "Teleprompter.exe").unlink(missing_ok=True)
-    folder = ROOT / "dist" / PACKAGE
+    # Erst in einen Zwischenordner bauen: Schlägt etwas fehl, bleibt das bisherige
+    # Programm unter dist benutzbar.
+    staging = ROOT / "build" / "staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "PyInstaller", "--noconfirm", "--log-level", "WARN",
+             "--distpath", str(staging), "--workpath", str(ROOT / "build"),
+             str(ROOT / "packaging" / "teleprompter.spec")],
+            cwd=ROOT, env=environment, check=True,
+        )
+    finally:
+        # PyInstallers Zwischendatei hat kein „_internal“ neben sich. Wer sie startet,
+        # erhält „Failed to load Python DLL“ – deshalb bleibt nur die exe unter dist.
+        (ROOT / "build" / "teleprompter" / "Teleprompter.exe").unlink(missing_ok=True)
+    folder = staging / PACKAGE
     licenses = folder / "lizenzen"
     subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "license_report.py"), str(licenses)],
                    cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
@@ -92,6 +118,9 @@ def main() -> int:
     forbidden = [p for p in present if not bundle.allowed(p)]
     if forbidden:
         raise SystemExit("Unzulässige Dateien im Paket:\n" + "\n".join(forbidden))
+    publish(folder, ROOT / "dist" / PACKAGE)
+    shutil.rmtree(staging, ignore_errors=True)
+    folder = ROOT / "dist" / PACKAGE
     name = arguments.name or f"{arguments.models.replace(',', '-')}{'-ungekuerzt' if arguments.no_trim else ''}"
     result = {"variante": name, **sizes(folder)}
     result["gepackt_mb"] = packed_size(folder, ROOT / "dist" / f"{PACKAGE}-{name}.zip")

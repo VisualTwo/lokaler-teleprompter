@@ -17,6 +17,8 @@ datas = [
     (str(SOURCE / "ui" / "qml"), "teleprompter/ui/qml"),
     (str(SOURCE / "director" / "web"), "teleprompter/director/web"),
     (str(SOURCE / "asr" / "model_catalog.json"), "teleprompter/asr"),
+    (str(SOURCE / "assets" / "icon.ico"), "teleprompter/assets"),
+    (str(SOURCE / "assets" / "icon.svg"), "teleprompter/assets"),
 ]
 datas += copy_metadata("webrtcvad-wheels")
 
@@ -77,6 +79,7 @@ exe = EXE(
     a.scripts,
     exclude_binaries=True,
     name="Teleprompter",
+    icon=str(SOURCE / "assets" / "icon.ico"),
     console=False,
     upx=False,  # gepackte Dateien lösen häufiger Virenwarnungen aus
 )

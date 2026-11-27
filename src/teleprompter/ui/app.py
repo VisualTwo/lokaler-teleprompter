@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 QML_DIR = Path(__file__).with_name("qml")
+ICON_FILE = Path(__file__).resolve().parents[1] / "assets" / "icon.ico"
 
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
@@ -19,18 +20,18 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
 def create(argv: list[str], settings_file: Path | None = None, skip_welcome: bool = False):
     """Anwendung, Controller und QML-Engine aufbauen (auch für Tests)."""
     from PySide6.QtCore import QUrl
-    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtGui import QGuiApplication, QIcon
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtQuickControls2 import QQuickStyle
 
     from .controller import Controller
 
-    application = QGuiApplication.instance()
-    if application is None:
-        QQuickStyle.setStyle("Fusion")
-        application = QGuiApplication(["teleprompter", *argv])
+    # Vor dem Laden der Oberfläche – auch wenn es die Anwendung schon gibt.
+    QQuickStyle.setStyle("Fusion")
+    application = QGuiApplication.instance() or QGuiApplication(["teleprompter", *argv])
     application.setApplicationName("LokalerTeleprompter")
     application.setApplicationDisplayName("Lokaler Teleprompter")
+    application.setWindowIcon(QIcon(str(ICON_FILE)))
     application.setQuitOnLastWindowClosed(True)
     controller = Controller(settings_file)
     if skip_welcome:

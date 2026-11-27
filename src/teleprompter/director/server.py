@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import random
 import secrets
@@ -31,6 +32,7 @@ from ..security.egress import policy
 from .session import DirectorSession
 
 WEB_DIR = Path(__file__).with_name("web")
+ICON_FILE = Path(__file__).resolve().parents[1] / "assets" / "icon.svg"
 COOKIE = "tp_session"
 MAX_MESSAGE = 1_500_000
 MAX_SCRIPT_CHARS = 300_000
@@ -71,9 +73,10 @@ def render_page(nonce: str) -> str:
     page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
     style = (WEB_DIR / "app.css").read_text(encoding="utf-8")
     script = (WEB_DIR / "app.js").read_text(encoding="utf-8")
-    return (
-        page.replace("/*STYLE*/", style).replace("/*SCRIPT*/", script).replace("NONCE", nonce)
-    )
+    page = page.replace("/*STYLE*/", style).replace("/*SCRIPT*/", script).replace("NONCE", nonce)
+    # Zuletzt eingesetzt, damit die Ersetzungen oben das kodierte Bild nie treffen.
+    icon = base64.b64encode(ICON_FILE.read_bytes()).decode("ascii")
+    return page.replace("__ICON__", "data:image/svg+xml;base64," + icon)
 
 
 def create_app(session: DirectorSession, backend: DirectorBackend) -> Starlette:
